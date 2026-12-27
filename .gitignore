@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+
+# Built by `npm run build`
+protocol/artifacts/
+protocol/cache/
+protocol/app/
+site/index.html
+site/data/
+site/vendor/
+*.zip

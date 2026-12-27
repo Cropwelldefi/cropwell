@@ -1,0 +1,19 @@
+{
+  "name": "cropwell-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci && npm ci --prefix protocol",
+    "build": "npm run build --prefix protocol && node scripts/build.js",
+    "build:checked": "npm run build --prefix protocol && node scripts/build.js --run-tests",
+    "serve": "node scripts/serve.js",
+    "test": "npm test --prefix protocol && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}

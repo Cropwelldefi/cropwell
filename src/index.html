@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cropwell</title>
+<meta name="claude:search" content="Website for Cropwell, a DeFi project with real swaps routed through 0x and real lending through Morpho vaults on Robinhood Chain and Base. Aerial farmland artwork, English and Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Swap ETH and major tokens and compare lending rates (APY and APR) on Robinhood Chain and Base, from your own wallet.">
+<meta name="theme-color" content="#f3f7ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231f4fff'/%3E%3Cpath d='M16 16V2a14 14 0 0 1 8.2 25.3z' fill='%23ff9a87'/%3E%3Cpath d='M16 16 24.2 27.3A14 14 0 0 1 2.7 11.7z' fill='%23a9c6ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<p class="notice" id="notice-real" data-zh="此页面使用真实资金。确认前请核对每个数字。" hidden>This page uses real money. Check every number before you confirm.</p>
+<header class="top">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#1f4fff"/><path d="M16 16V2a14 14 0 0 1 8.2 25.3z" fill="#ff9a87"/><path d="M16 16 24.2 27.3A14 14 0 0 1 2.7 11.7z" fill="#a9c6ff"/></svg>Cropwell</a>
+  <nav aria-label="Main">
+    <a href="#earn" data-zh="赚取利息">Earn</a><a href="#tokens" data-zh="代币列表">Tokens</a><a href="#pool" data-zh="流动性">Liquidity</a><a href="#bridge" data-zh="跨链">Bridge</a><a href="#agent" data-zh="AI 助手">AI assistant</a><a href="#tokenomics" data-zh="代币经济">Tokenomics</a><a href="#stats" data-zh="实时数据">Live data</a><a href="#status" data-zh="进度">Status</a><a href="#risks" data-zh="风险">Risks</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button id="lang-en" type="button" lang="en">EN</button><button id="lang-zh" type="button" lang="zh-Hans">中文</button></div>
+  <a class="btn open" href="#mainnet" data-zh="兑换">Swap</a>
+  <button class="btn ghost menu" type="button" data-menu aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main id="site">
+<section class="hero" id="home">
+  <div class="say">
+    <h1 data-zh="用你自己的钱包兑换和赚取利息">Swap and earn from your own wallet</h1>
+    <p data-zh="在 Robinhood Chain 和 Base 主网上兑换 ETH 及主要代币，或比较并使用美元、欧元、ETH 和比特币的 Morpho 借贷金库。签名前你会看到每一项费用，Cropwell 从不保管你的资金。">Trade ETH and major tokens, or compare Morpho lending vaults for dollars, euro, ETH and Bitcoin, on Robinhood Chain and Base mainnet. You see every fee before you sign, and Cropwell never holds your funds.</p>
+    <div class="row"><a class="btn big" href="#mainnet" data-zh="兑换">Swap</a><a class="btn big ghost" href="#earn" data-zh="赚取利息">Earn</a></div>
+    <p class="small"><span data-zh="两者都使用真实资金，你可能会亏损。">Both use real money, and you can lose it.</span> <a href="#risks" data-zh="请先了解风险。">Read the risks first.</a></p>
+  </div>
+  <figure class="field">
+    <svg viewBox="0 0 900 760" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="ft"><title id="ft">Farmland seen from above, with one large round field.</title>
+      <defs>
+        <pattern id="r1" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><rect width="14" height="14" fill="var(--g2)"/><rect width="5" height="14" fill="var(--g1)"/></pattern>
+        <pattern id="r2" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-72)"><rect width="11" height="11" fill="var(--w2)"/><rect width="3" height="11" fill="var(--w1)"/></pattern>
+        <pattern id="r3" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><rect width="18" height="18" fill="var(--s1)"/><rect width="7" height="18" fill="var(--s2)"/></pattern>
+        <pattern id="r4" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-72)"><rect width="16" height="16" fill="var(--g3)"/><circle cx="8" cy="8" r="4.5" fill="var(--g1)"/></pattern>
+        <radialGradient id="sun" cx=".12" cy="0" r="1.15"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+        <clipPath id="disc"><circle cx="450" cy="372" r="262"/></clipPath>
+        <g id="tree"><ellipse cx="9" cy="10" rx="17" ry="14" fill="#0b1540" opacity=".35"/><circle r="15" fill="var(--g1)"/><circle cx="-4" cy="-4" r="9" fill="var(--g3)"/></g>
+      </defs>
+      <rect width="900" height="760" fill="var(--g2)"/>
+      <path d="M-20-20H330L250 250-20 170z" fill="url(#r2)"/><path d="M330-20H640L590 150 250 250z" fill="url(#r1)"/><path d="M640-20H920V230L590 150z" fill="url(#r3)"/>
+      <path d="M-20 170 250 250 160 540-20 490z" fill="url(#r4)"/><path d="M590 150 920 230V520L690 460z" fill="url(#r2)"/><path d="M-20 490 160 540 100 780H-20z" fill="url(#r3)"/>
+      <path d="M160 540 520 640 480 780H100z" fill="url(#r1)"/><path d="M520 640 690 460 920 520V780H480z" fill="url(#r4)"/>
+      <path d="M-20 660C120 600 130 700 260 690S420 740 560 700 760 610 920 650" fill="none" stroke="var(--b2)" stroke-width="44"/><path d="M-20 655C120 595 130 695 260 685S420 735 560 695 760 605 920 645" fill="none" stroke="var(--b1)" stroke-width="30"/>
+      <path d="M330-20 100 780" stroke="var(--road)" stroke-width="13" fill="none"/><path d="M-20 170 920 420" stroke="var(--road)" stroke-width="10" fill="none"/>
+      <circle cx="464" cy="390" r="264" fill="#0b1540" opacity=".32"/>
+      <g stroke="var(--road)" stroke-width="6"><path d="M450 372L450.0 110.0A262 262 0 0 1 604.0 584.0z" fill="var(--p1)"/><path d="M450 372L604.0 584.0A262 262 0 0 1 200.8 453.0z" fill="var(--p2)"/><path d="M450 372L200.8 453.0A262 262 0 0 1 450.0 110.0z" fill="var(--p3)"/></g>
+      <g clip-path="url(#disc)" fill="none" stroke="#0b1540" stroke-opacity=".17" stroke-width="5"><circle cx="450" cy="372" r="22"/><circle cx="450" cy="372" r="40"/><circle cx="450" cy="372" r="58"/><circle cx="450" cy="372" r="76"/><circle cx="450" cy="372" r="94"/><circle cx="450" cy="372" r="112"/><circle cx="450" cy="372" r="130"/><circle cx="450" cy="372" r="148"/><circle cx="450" cy="372" r="166"/><circle cx="450" cy="372" r="184"/><circle cx="450" cy="372" r="202"/><circle cx="450" cy="372" r="220"/><circle cx="450" cy="372" r="238"/><circle cx="450" cy="372" r="256"/></g>
+      <circle cx="450" cy="372" r="262" fill="none" stroke="var(--road)" stroke-width="7"/>
+      <g id="arm"><path d="M450 372H708" stroke="#fff" stroke-width="5"/><path d="M450 380H708" stroke="#0b1540" stroke-opacity=".3" stroke-width="5"/><g fill="#fff"><circle cx="520" cy="372" r="6"/><circle cx="590" cy="372" r="6"/><circle cx="660" cy="372" r="6"/></g></g>
+      <circle cx="450" cy="372" r="12" fill="#fff"/><circle cx="450" cy="372" r="5" fill="var(--red)"/>
+      <g transform="translate(752 330) rotate(15)"><path d="M10 12H104V92H10z" fill="#0b1540" opacity=".35"/><path d="M0 0H92V38H0z" fill="var(--red)"/><path d="M0 38H92V76H0z" fill="#b3224a"/><path d="M0 38H92" stroke="#ffd6df" stroke-width="3"/><path d="M22 4V34M46 4V34M70 4V34" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+        <circle cx="124" cy="30" r="21" fill="#0b1540" opacity=".35"/><circle cx="116" cy="20" r="21" fill="#e3ecff"/><path d="M116-1a21 21 0 0 1 0 42z" fill="#a9b8e6"/><circle cx="116" cy="20" r="5" fill="#fff"/></g>
+      <use href="#tree" x="182" y="282"/><use href="#tree" x="168" y="330"/><use href="#tree" x="212" y="300"/><use href="#tree" x="640" y="560"/><use href="#tree" x="672" y="586"/><use href="#tree" x="700" y="552"/><use href="#tree" x="735" y="580"/><use href="#tree" x="640" y="96"/><use href="#tree" x="668" y="76"/><use href="#tree" x="70" y="586"/><use href="#tree" x="104" y="604"/>
+      <rect width="900" height="760" fill="url(#sun)"/>
+    </svg>
+  </figure>
+</section>
+
+<section class="band real" id="real">
+  <h2 data-zh="主网：真实资金，来自你自己的钱包">On mainnet: real money, from your own wallet</h2>
+  <div class="pair">
+    <div><h3 data-zh="兑换">Swap</h3>
+      <p data-zh="兑换 ETH 及主要代币，或粘贴合约地址来兑换其他代币（Cropwell 不核查这些代币）。交易由 0x 寻找路径并通过其合约执行，Cropwell 自己的合约不参与。">ETH and major tokens, or any other token by its contract address, which Cropwell does not check. 0x finds the route and its contracts carry out the trade. No Cropwell contract is involved.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用，全部归项目方">Cropwell fee, all of it to the project owner</dt><dd>{liveFeePct}%</dd><dt data-zh="0x 费用，仅部分交易对收取，归 0x">0x fee, on some pairs only, to 0x</dt><dd>0.15%</dd><dt data-zh="资金池手续费和网络费用">Pool fees and network cost</dt><dd data-zh="视交易而定">depend on the trade</dd></dl>
+      <a class="btn big" href="#mainnet" data-zh="打开兑换">Open swap</a></div>
+    <div><h3 data-zh="赚取利息">Earn</h3>
+      <p data-zh="并排比较金库的 APY 和 APR，并按代币、网络和支撑资产筛选。收益率随时变化，没有承诺，你也可能亏损。">Compare vaults side by side by APY and APR, and filter by token, network and what backs them. Rates change all the time, are not promised, and you can lose money.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用">Cropwell fee</dt><dd data-zh="无">none</dd><dt data-zh="金库自身的收费">The vault's own fees</dt><dd data-zh="确认前显示">shown before you confirm</dd><dt data-zh="取款">Withdrawals</dt><dd data-zh="金库有可用资金时">when the vault has free money</dd></dl>
+      <a class="btn big" href="#earn" data-zh="打开赚取利息">Open earn</a></div>
+    <div><h3 data-zh="跨链">Bridge</h3>
+      <p data-zh="在 {bridgeEvmCount} 个网络之间转移代币，包括 Ethereum、BNB Chain、Base 和 Robinhood Chain，也可转入 Solana。0x 的合约扣除费用，由 Relay 在另一网络上付款。">Move coins between {bridgeEvmCount} networks, among them Ethereum, BNB Chain, Base and Robinhood Chain, or send to Solana. 0x's contracts take the fees, and Relay pays you on the other network.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用，全部归项目方">Cropwell fee, all of it to the project owner</dt><dd>{bridgeFeePct}%</dd><dt data-zh="0x 费用，归 0x">0x fee, to 0x</dt><dd>0.15%</dd><dt data-zh="Relay 的成本和网络费用">Relay's cost and network cost</dt><dd data-zh="视数量而定">depend on the amount</dd></dl>
+      <a class="btn big" href="#bridge" data-zh="打开跨链桥">Open bridge</a></div>
+    <div><h3 data-zh="流动性">Liquidity</h3>
+      <p data-zh="把 ETH 和另一种代币放入 Uniswap v3 资金池，获得交易者支付的部分手续费。价格变动时，所得可能少于单纯持有（无常损失）。">Put ETH and another token into a Uniswap v3 pool and get part of the fee traders pay. When prices move, you can end up with less than if you had just held them (impermanent loss).</p>
+      <dl class="kv"><dt data-zh="Cropwell 对本金的收费">Cropwell fee on your deposit</dt><dd data-zh="无">none</dd><dt data-zh="Cropwell 对在此领取的手续费的收费">Cropwell fee on trading fees you collect here</dt><dd>{lpFeePct}%</dd><dt data-zh="取出">Withdrawals</dt><dd data-zh="随时">at any time</dd></dl>
+      <a class="btn big" href="#pool" data-zh="打开流动性">Open liquidity</a></div>
+  </div>
+</section>
+
+<section class="band status" id="status">
+  <div><h2 data-zh="目前的进度">Where things stand</h2>
+    <ul class="steps">
+      <li class="y"><b data-zh="主网兑换已开放">Mainnet swaps are open</b><span data-zh="通过 0x，在 Robinhood Chain 和 Base 上">Through 0x, on Robinhood Chain and Base</span></li>
+      <li class="y"><b data-zh="主网赚取利息已开放">Mainnet earning is open</b><span data-zh="通过多个 Morpho 金库，网络相同">Through several Morpho vaults, on the same networks</span></li>
+      <li class="y"><b data-zh="主网跨链桥已开放">The mainnet bridge is open</b><span data-zh="通过 0x 和 Relay，支持 {bridgeEvmCount} 个网络，并可转入 Solana。已在部分网络的副本上测试发送，尚未使用真实资金测试">Through 0x and Relay, between {bridgeEvmCount} networks and to Solana. Sending is tested on copies of some of them, not yet with real funds</span></li>
+      <li class="y"><b data-zh="主网流动性已开放">Mainnet liquidity is open</b><span data-zh="直接使用 Uniswap v3 的合约。已在主网副本上测试，尚未使用真实资金测试">Straight into Uniswap v3's contracts. Tested on copies of both networks, not yet with real funds</span></li>
+      <li><b data-zh="独立审计 Cropwell 网站">Independent audit of Cropwell's site</b><span data-zh="尚未进行">Not done</span></li>
+    </ul></div>
+  <aside id="token"><h3 data-zh="CWELL 代币">The CWELL token</h3>
+    <!--token:none--><p class="addr" data-zh="官方地址：尚未公布">Official address: none published yet</p>
+    <p data-zh="只有显示在这里的地址才是官方地址。在此之前请不要购买：向你出售 CWELL 的人可能是骗子。没有预售，也没有白名单。">Only an address shown in this box is official. Until one is shown, do not buy: anyone offering you CWELL may be running a scam. There is no presale and no whitelist.</p>
+    <p data-zh="CWELL 将在 Pons（Robinhood Chain）发行。以下是发行条款。">CWELL will launch on Pons (Robinhood Chain). These are its launch terms.</p><!--/token-->
+    <!--token:live--><p class="addr" style="overflow-wrap:anywhere"><a href="{tokenLink}" rel="noreferrer">{tokenAddress}</a></p>
+    <p data-zh="这是 Robinhood Chain 上唯一的官方地址，其他地址都是假的。">This is the only official address, on Robinhood Chain. Any other address is fake.</p><!--/token-->
+    <p data-zh="供应量固定为 10 亿枚，没有团队份额。每笔交易收取 1%：0.70% 归项目方，0.30% 归 Pons。该代币不产生收益，并可能归零。自发行起，持有者在本网站支付的兑换费更低。">Fixed supply of 1 billion with no team allocation. Every trade costs 1%: 0.70% for the project and 0.30% for Pons. The token gives no yield, and it can go to zero. From launch, holders pay a lower swap fee on this site.</p>
+    <p><a href="#tokenomics" data-zh="查看代币经济与全部费用">See the tokenomics and every fee</a></p></aside>
+</section>
+
+<section class="band risks" id="risks">
+  <h2 data-zh="使用前请了解的风险">Risks to understand first</h2>
+  <dl>
+    <div><dt data-zh="主网兑换不可撤销">Mainnet swaps are final</dt><dd data-zh="确认后无法取消。价格可能变动，0x 的合约、代币和网络也可能出现故障。请先用小额尝试。">They cannot be undone once confirmed. Prices move, and 0x's contracts, a token or a network can fail. Start with a small amount.</dd></div>
+    <div><dt data-zh="出借可能亏损">Lending can lose money</dt><dd data-zh="金库把存款借给以加密资产作抵押的借款人。抵押不足时，损失由存款人分担；资金全部借出时，取款需要等待。没有保险。">A vault lends deposits to borrowers who leave crypto as security. If the security falls short, depositors share the loss, and when most money is lent out, withdrawals can have to wait. Nothing is insured.</dd></div>
+    <div><dt data-zh="跨链可能失败或延迟">A bridge transfer can fail or be late</dt><dd data-zh="你发送后，需依赖 Relay 在另一网络上付款或退款。退款会扣除网络费用，Cropwell 和 0x 的费用不予退还。发送到错误的 Solana 地址的资金无法找回。">Once you have sent, you depend on Relay to pay you on the other network or refund you. A refund is reduced by network costs, and the Cropwell and 0x fees are not returned. Money sent to a wrong Solana address cannot be recovered.</dd></div>
+    <div><dt data-zh="代码可能有漏洞">The code can have bugs</dt><dd data-zh="Cropwell 的网站未经独立审计。它可能有错误，签名前请核对钱包显示的每个数字。">No independent party has audited Cropwell's site. It can contain mistakes, so check every number your wallet shows before you sign.</dd></div>
+    <div><dt data-zh="代币可能归零">Tokens can go to zero</dt><dd data-zh="加密代币价格波动剧烈，可能失去全部价值。你通过地址添加的代币未经核查，可能是无法卖出的骗局。">Crypto tokens swing sharply and can lose everything. Tokens you add by address are unchecked and can be scams that cannot be sold.</dd></div>
+    <div><dt data-zh="流动性可能亏损">Liquidity can lose value</dt><dd data-zh="当两种资产的价格比例变化时，提供流动性的结果可能不如单纯持有。这叫无常损失。赚到的手续费可能不足以弥补。">When the price between the two assets moves, providing liquidity can leave you with less than holding them. This is called impermanent loss, and the fees you earn may not make up for it.</dd></div>
+    <div><dt data-zh="项目方有利益关系">The builder has an interest</dt><dd data-zh="项目方获得主网兑换费（{liveFeePct}%）和跨链费（{bridgeFeePct}%）的全部，不从“赚取利息”中获得任何收入，并从流动性提供者在本站领取的手续费中获得 {lpFeePct}%。对于真实的 CWELL 代币，项目方获得 Pons 上每笔交易的 0.70%。请据此判断本网站的内容。">The project owner receives the whole Cropwell fee on mainnet swaps ({liveFeePct}%) and bridge transfers ({bridgeFeePct}%), nothing from Earn, and {lpFeePct}% of the trading fees that liquidity providers collect here. On the real CWELL token it receives 0.70% of every trade on Pons. Read this site with that in mind.</dd></div>
+    <div><dt data-zh="所在地的法律">Your local law applies</dt><dd data-zh="部分地区限制或禁止加密服务，请先了解当地规定。本网站不构成要约、招揽或投资建议。中国内地禁止代币发行融资及虚拟货币相关业务，本项目不面向中国内地居民。">Some places restrict or ban crypto services, so check your local rules. This site is not an offer, a solicitation or investment advice, and it is not directed at residents of mainland China.</dd></div>
+  </dl>
+</section>
+</main>
+
+<main id="agent" hidden>
+<section class="band">
+  <h1 class="h2" data-zh="让你的 AI 助手查价并准备兑换">Let your AI assistant check prices and prepare swaps</h1>
+  <p class="lead" data-zh="把 Claude 或其他支持 MCP 的 AI 应用连接到 Cropwell。它可以查询实时价格，并给你一个已填好交易的链接。每笔交易仍由你核对，并在自己的钱包中签名。">Connect Claude, or another AI app that supports MCP, to Cropwell. It can look up live prices and hand you a link with the trade filled in. You still check every trade and sign it in your own wallet.</p>
+  <p class="small" data-zh="连接地址">Address to connect</p><p class="url"><b id="mcp-url">https://cropwell-defi.netlify.app/mcp</b></p>
+  <div class="row"><button class="btn" id="mcp-copy" type="button" data-zh="复制地址">Copy address</button></div>
+<div class="pair">
+  <section class="panel"><h2 data-zh="如何连接">How to connect</h2>
+    <h3 data-zh="Claude（网页版或桌面版）">Claude, on the web or desktop</h3>
+    <ol class="risk"><li data-zh="打开“自定义”，再打开“连接器”。">Open Customize, then Connectors.</li><li data-zh="选择“添加自定义连接器”，粘贴上面的地址。">Choose Add custom connector and paste the address above.</li><li data-zh="如果询问登录方式，选择“无需登录”，然后点击“添加”。">If it asks about sign-in, choose No sign-in. Then click Add.</li></ol>
+    <p class="small" data-zh="Claude 免费版可以添加一个自定义连接器。">Claude's free plan allows one custom connector.</p>
+    <h3>Claude Code</h3><p><code style="overflow-wrap:anywhere">claude mcp add --transport http cropwell https://cropwell-defi.netlify.app/mcp</code></p>
+    <h3 data-zh="其他 AI 应用">Other AI apps</h3><p data-zh="添加远程 MCP 服务器，使用上面的地址，无需登录。">Add a remote MCP server with the address above and no sign-in.</p>
+  </section>
+  <section class="panel"><h2 data-zh="可以这样问">Things to ask</h2>
+    <ul class="risk"><li data-zh="“在 Base 上用 0.002 ETH 可以换多少 USDC？”">"How much USDC do I get for 0.002 ETH on Base?"</li><li data-zh="“帮我准备这笔兑换，并列出所有费用。”">"Prepare that swap and list every fee."</li><li data-zh="“Base 上的金库过去一周的收益率是多少？有哪些风险？”">"What did the vault on Base pay over the past week, and what are the risks?"</li></ul>
+    <h2 data-zh="它的限制">Its limits</h2>
+    <ul class="risk"><li data-zh="不能自动交易。它无法签名、发送交易或动用你的资金。">It cannot trade on its own: it cannot sign, send a transaction or move your funds.</li><li data-zh="不需要你的钱包地址、私钥或助记词。如果有 AI 或任何人索要私钥或助记词，请停止操作。">It needs no wallet address, private key or seed phrase. If an AI or anyone else asks for a key or seed phrase, stop.</li><li data-zh="不能更改收款地址、费用或滑点上限。链接只包含网络、两种代币和数量。">It cannot change the receiving address, the fee or the slippage limit. The link holds only the network, the two tokens and the amount.</li></ul>
+  </section>
+  <section class="panel wide"><h2 data-zh="使用前请了解">Before you use it</h2>
+  <ul class="risk"><li data-zh="AI 可能出错，也可能误解你的意思。请只相信核对页面和钱包中显示的数字。">An AI can be wrong or misread you. Trust only the numbers on the review page and in your wallet.</li><li data-zh="兑换使用真实资金，不可撤销，你可能会亏损。AI 的回答不是投资建议。">Swaps use real money, are final, and can lose you money. What the AI says is not investment advice.</li><li data-zh="打开链接前，请确认网址属于本网站。">Before you open a link, check that its address is this website.</li><li data-zh="费用与兑换页面相同：Cropwell 收取 {liveFeePct}%，部分交易对另有 0x 费用。连接本身免费，但你的 AI 应用可能有自己的收费。">Fees are the same as on the swap page: {liveFeePct}% to Cropwell, plus a 0x fee on some pairs. Connecting is free, but your AI app may have its own price.</li><li data-zh="你的 AI 应用会看到你的问题和这里的回答。Cropwell 只收到网络、代币和数量，并把它们发给 0x 询价。">Your AI app sees your questions and these answers. Cropwell receives only the network, tokens and amount, and sends them to 0x for a price.</li></ul></section>
+</div></section>
+</main>
+<main id="tokenomics" hidden>
+<section class="band supply">
+  <div>
+    <h1 data-zh="10 亿枚 CWELL，全部进入交易池">1 billion CWELL, all of it in the pool</h1>
+    <!--token:none--><p class="lead" data-zh="CWELL 是 Cropwell 的代币，将在 Robinhood Chain 上通过 Pons 发行。它尚未发行，任何地址在本页公布之前都不是官方地址。发行后，一切以链上条款为准。">CWELL is Cropwell's token, launching through Pons on Robinhood Chain. It is not out yet, and no address is official until it appears on this page. After launch, the terms on-chain are the ones that count.</p><!--/token-->
+    <!--token:live--><p class="lead" data-zh="CWELL 是 Cropwell 在 Robinhood Chain 上的代币。本页说明其条款，一切以链上条款为准。唯一的官方地址：">CWELL is the token of Cropwell, on Robinhood Chain. This page explains its terms. The terms on-chain are the ones that count. Its only official address:</p><p class="addr"><a href="{tokenLink}" rel="noreferrer">{tokenAddress}</a></p><!--/token-->
+    <dl class="none"><div><dd>0%</dd><dt data-zh="团队份额">for the team</dt></div><div><dd>0%</dd><dt data-zh="预售或私募">sold early or privately</dt></div><div><dd>0</dd><dt data-zh="项目方在发行时买入">bought by the project at launch</dt></div></dl>
+    <p class="small" data-zh="供应量固定。根据 Pons 的文档，初始流动性存放在没有提取功能的锁仓合约中，项目方和 Pons 都无法取出。但这并不能保护价格。">The supply is fixed. According to Pons' docs, the starting liquidity sits in a locker with no withdraw function, so neither the project nor Pons can take it out. That does not protect the price.</p>
+  </div>
+  <div class="disc"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="198" fill="var(--act)"/><g fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="7"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="168"/><circle cx="200" cy="200" r="152"/><circle cx="200" cy="200" r="136"/><circle cx="200" cy="200" r="120"/></g><path d="M200 92V4" stroke="var(--w2)" stroke-width="5"/><circle cx="200" cy="92" r="7" fill="var(--w2)"/></svg>
+    <p><b>100%</b><span data-zh="发行时进入交易池">in the trading pool at launch</span></p></div>
+</section>
+<section class="band use">
+  <div><h2><span data-zh="持有 CWELL，兑换费更低">Hold CWELL, pay less to swap</span> <small class="tag" data-zh="自发行起">From launch</small></h2>
+    <p data-zh="自发行起，钱包中持有 CWELL 的用户，在 Cropwell 兑换时支付的费用更低。余额在每次报价时读取，无需锁仓或质押。">From launch, wallets that hold CWELL pay a lower Cropwell fee on swaps. The balance is read at each quote, with nothing to lock or stake.</p></div>
+  <div><h3 data-zh="兑换 1,000 美元时的 Cropwell 费用">Cropwell fee on a $1,000 swap</h3><ul class="bars">{holderBars}</ul>
+    <p class="small" data-zh="部分交易对的 0x 费用、资金池手续费和网络费用另计。项目方可以更改这些档位。">The 0x fee on some pairs, pool fees and the network cost come on top. The project can change these tiers.</p></div>
+</section>
+<section class="band burn">
+  <h2><span data-zh="项目方 Pons 收入的 30% 用于销毁 CWELL">30% of the project's Pons fee burns CWELL</span> <small class="tag" data-zh="发行后每月一次">Monthly after launch</small></h2>
+  <p data-zh="发行后每月一次，项目方用这部分收入在市场上买入 CWELL，并发送到无人能使用的地址。每次销毁都会附上交易链接。当销毁地址之外只剩 2.5 亿枚 CWELL 时，销毁停止，这部分收入归项目方。">Once a month, starting after launch, the project uses this share to buy CWELL on the market and sends it to an address nobody can use. Each burn is published with a link to its transaction. Burning stops when 250 million CWELL are left outside that address, and the project then keeps this share.</p>
+  <h3 data-zh="示例：CWELL 交易额每 10,000 美元，费用为 100 美元">Example: every $10,000 of CWELL trading pays $100 in fees</h3>
+  <div class="split"><div style="--n:21"><b>$21</b><span data-zh="买入并销毁 CWELL">buys and burns CWELL</span></div><div style="--n:49"><b>$49</b><span data-zh="归项目方">to the project owner</span></div><div style="--n:30"><b>$30</b><span data-zh="归 Pons">to Pons</span></div></div>
+  <p class="small" data-zh="这只是计算示例，并非交易额预测。首次销毁在发行之后进行。每次由项目方手动执行，项目方可以更改或停止。销毁不保证价格上涨。">This shows the arithmetic and is not a forecast of trading. The first burn comes after launch. The project carries out each one by hand and can change or stop them. Burning does not mean the price will rise.</p>
+  <p class="small"><a href="#stats" data-zh="查看已销毁数量和实时数据">See what has been burned, with live data</a></p>
+</section>
+<section class="band real">
+  <h2 data-zh="每一项费用，以及归谁所有">Every fee, and who receives it</h2>
+  <div class="pair fees">
+    <div><h3 data-zh="在 Pons 上交易 CWELL">Trading CWELL on Pons</h3>
+      <p data-zh="每次买入或卖出收取 1%，在交易中以 ETH 自动扣除。一笔 1 ETH 的交易支付 0.01 ETH：0.007 归项目方，0.003 归 Pons。">Each buy or sell costs 1%, taken in ETH inside the trade. A trade of 1 ETH pays 0.01 ETH: 0.007 to the project and 0.003 to Pons.</p>
+      <dl class="kv"><dt data-zh="归项目方">To the project owner</dt><dd>0.70%</dd><dt data-zh="归 Pons">To Pons</dt><dd>0.30%</dd><dt data-zh="防机器人税，仅限发行后前 3 秒内的买入">Anti-bot tax, only on buys in the first 3 seconds after launch</dt><dd data-zh="最高约 98%，随后降为 0">up to about 98%, falling to 0</dd><dt data-zh="网络费用">Network cost</dt><dd data-zh="视网络而定">depends on the network</dd></dl></div>
+    <div><h3 data-zh="在 Cropwell 兑换">Swap on Cropwell</h3>
+      <p data-zh="以你支付的资产收取；卖出你粘贴的代币时，则从你收到的资产中收取。签名前，兑换页面会显示金额。">Taken in the asset you pay, or in the asset you receive when you sell a token you pasted. The swap page shows the amounts before you sign.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用，归项目方">Cropwell fee, to the project owner</dt><dd>{liveFeePct}%</dd><dt data-zh="0x 费用，仅部分交易对收取，归 0x">0x fee, on some pairs only, to 0x</dt><dd>0.15%</dd><dt data-zh="资金池手续费">Pool fees</dt><dd data-zh="已包含在报价中">included in the quoted price</dd><dt data-zh="网络费用">Network cost</dt><dd data-zh="视网络而定">depends on the network</dd></dl>
+      <p class="small" data-zh="如果成交价优于报价，差额归 0x 所有。">If a trade fills at a better price than quoted, 0x keeps the difference.</p></div>
+    <div><h3 data-zh="在 Cropwell 跨链">Bridge on Cropwell</h3>
+      <p data-zh="从你发送的数量中扣除。签名前，跨链页面会显示每项费用和总成本。">Taken out of the amount you send. The bridge page shows each fee and the total cost before you sign.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用，归项目方">Cropwell fee, to the project owner</dt><dd>{bridgeFeePct}%</dd><dt data-zh="0x 费用，归 0x">0x fee, to 0x</dt><dd>0.15%</dd><dt data-zh="Relay 的跨链成本">Relay's cost for the bridge</dt><dd data-zh="已包含在报价中">included in the quoted price</dd><dt data-zh="网络费用">Network cost</dt><dd data-zh="视网络而定">depends on the network</dd></dl></div>
+    <div><h3 data-zh="在 Cropwell 赚取利息">Earn on Cropwell</h3>
+      <p data-zh="存款直接进入由外部机构管理的 Morpho 金库。">Deposits go straight to Morpho vaults run by outside firms.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用">Cropwell fee</dt><dd data-zh="目前不收取">none at the moment</dd><dt data-zh="金库自身的收费">The vault's own fees</dt><dd data-zh="确认前显示">shown before you confirm</dd><dt data-zh="网络费用">Network cost</dt><dd data-zh="视网络而定">depends on the network</dd></dl></div>
+    <div><h3 data-zh="在 Cropwell 提供流动性">Liquidity on Cropwell</h3>
+      <p data-zh="仅从你在流动性页面领取的手续费中扣除，不动用本金。通过 Uniswap 官方网站领取则无需支付。">Taken only from the trading fees you collect through the liquidity page, never from your deposit. Collecting through Uniswap's own site does not cost this fee.</p>
+      <dl class="kv"><dt data-zh="Cropwell 费用，占所领手续费的比例，归项目方">Cropwell fee, share of the fees you collect, to the project owner</dt><dd>{lpFeePct}%</dd><dt data-zh="存入或取出本金的 Cropwell 费用">Cropwell fee on depositing or withdrawing</dt><dd data-zh="无">none</dd><dt data-zh="Uniswap 从资金池手续费中保留的部分">Part of the pool's fee that Uniswap keeps</dt><dd data-zh="页面上显示">shown on the page</dd><dt data-zh="网络费用">Network cost</dt><dd data-zh="视网络而定">depends on the network</dd></dl></div>
+  </div>
+</section>
+<section class="band">
+  <div class="terms">
+    <div><h2 data-zh="发行时即固定">Fixed at launch</h2><ul><li data-zh="供应量和锁定的初始流动性">The supply and the locked starting liquidity</li><li data-zh="1% 的交易费">The 1% trading fee</li></ul></div>
+    <div><h2 data-zh="之后仍可能改变">Can still change</h2><ul><li data-zh="项目方可以开启 Pons 的回购功能（发行时关闭）。开启后，项目方的部分费用会用于买入 CWELL，并在约五年内释放给项目方，Pons 的份额也会从 0.30% 升至约 0.405%。">The project can turn on Pons' buyback, which is off at launch. Part of its fee would then buy CWELL, released to the project over about five years, and Pons' share would rise from 0.30% to about 0.405%.</li><li data-zh="项目方可以更改其费用的收款地址；发行一小时后，Pons 也可以这样做。">The project can send its fee to another address. Pons can do that too, from one hour after launch.</li><li data-zh="持有者费率档位、30% 的销毁比例和 2.5 亿枚的停止线由项目方决定，并非写在合约中。">The holder tiers, the 30% burn and its 250 million stopping point are the project's decisions. No contract enforces them.</li><li data-zh="Cropwell 自身的兑换、跨链、赚取利息和流动性费用由项目方设定，并在本页公布。">Cropwell's own swap, bridge, earn and liquidity fees are set by the project and shown on this page.</li></ul></div>
+    <div><h2 data-zh="CWELL 不提供什么">What CWELL does not give you</h2><ul><li data-zh="没有收益，也不分享费用或利润。">No yield and no share of fees or profit</li><li data-zh="发行前没有任何用途；发行后，唯一的用途是降低本网站的兑换费。">No use before launch. After it, the one use is a lower swap fee on this site.</li><li data-zh="对价格不作任何承诺，它可能归零。">No promise about its price. It can go to zero.</li></ul></div>
+  </div>
+  <p class="small"><span data-zh="有关 Pons 的数字来自其文档，未经独立核实：">Figures about Pons come from its documentation and have not been independently verified:</span> <a href="https://pons-labs-llc.mintlify.app/v3/fees.md" rel="noreferrer" data-zh="费用">fees</a>, <a href="https://pons-labs-llc.mintlify.app/v3/pool-and-liquidity.md" rel="noreferrer" data-zh="资金池与流动性">pool and liquidity</a>, <a href="https://pons-labs-llc.mintlify.app/v3/creator-controls.md" rel="noreferrer" data-zh="发行方权限">creator controls</a>. <a href="#risks" data-zh="请先了解风险。">Read the risks first.</a></p>
+</section>
+</main>
+
+<main id="stats" hidden>
+<section class="band">
+  <h1 data-zh="实时数据">Live data</h1>
+  <p class="lead" data-zh="CWELL 销毁量、Cropwell 金库中的资金，以及通过本站完成的最新兑换。">CWELL burned, money in Cropwell's vaults, and the latest swaps made through this site.</p>
+  <div class="tiles">
+    <div id="st-burn"><h2 data-zh="已销毁的 CWELL">CWELL burned</h2><b>–</b><span></span></div>
+    <div id="st-tvl"><h2 data-zh="总锁仓量 (TVL)">Total value locked (TVL)</h2><b>–</b><span></span></div>
+    <div id="st-swaps"><h2 data-zh="已完成的兑换">Completed swaps</h2><b>–</b><span></span></div>
+  </div>
+  <section class="panel"><h2 data-zh="最新兑换">Latest swaps</h2><div id="st-list"></div></section>
+  <p class="small" id="st-at"></p>
+</section>
+<section class="band measure">
+  <h2 data-zh="这些数字如何得出">How these numbers are measured</h2>
+  <div class="terms">
+    <div><h3 data-zh="销毁">Burn</h3>
+      <p data-zh="销毁量是一个无人能够动用的地址所持有的 CWELL：">The amount burned is the CWELL held by an address nobody can spend from:</p><p class="hex">0x000000000000000000000000000000000000dEaD</p>
+      <p data-zh="每月销毁在 CWELL 发行后开始：项目方用其 Pons 交易费的 30% 买入 CWELL 并发送到该地址，直到该地址之外只剩 2.5 亿枚。这些规则可能调整，销毁也不保证价格。">Monthly burns start after the CWELL launch: the project uses 30% of its Pons trading fee to buy CWELL and sends it there, until 250 million are left outside it. These rules can change, and burning does not guarantee any price.</p></div>
+    <div><h3>TVL</h3><p data-zh="仅统计 Cropwell 自己的金库，数字直接从金库合约读取，每枚稳定币按 1 美元计算。">Only Cropwell's own vaults count, read straight from the vault contracts, with each stablecoin counted as $1.</p><p data-zh="“赚取利息”页面使用由他人管理的 Morpho 金库。其中的资金大多来自从未使用过本站的人，因此不计入。">Morpho vaults run by others are left out, even when the Earn page uses them. They hold money from many people who never used this site.</p></div>
+    <div><h3 data-zh="兑换">Swaps</h3><p data-zh="列表来自 0x 对通过本站完成的兑换的记录，包括项目方自己的兑换。状态从对应网络读取。新的兑换大约需要 15 分钟才会显示。">The list is 0x's record of swaps completed through this site, including any by the project owner. Each status is read from the network itself. A new swap takes about 15 minutes to appear.</p><p data-zh="失败的交易、存款和取款不在列表中。你自己的交易状态会立即显示在兑换页面上。">Failed swaps, deposits and withdrawals are not in the list. The swap page shows the status of your own transaction right away.</p></div>
+  </div>
+</section>
+</main>
+
+<main id="tokens" hidden>
+<section class="band">
+  <h1 data-zh="代币与风险数据">Token data and warning signs</h1>
+  <p class="lead" data-zh="Base 和 Robinhood Chain 上交易活跃的代币，附有买卖倾向和风险迹象。这些状态描述的是数据，并非买卖建议。">Actively traded tokens on Base and Robinhood Chain, with buying and selling pressure and warning signs. A status describes data. It is not advice to buy or sell.</p>
+  <div class="tools"><div class="seg" id="tk-nets" role="group" aria-label="Network"></div><input id="tk-find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="sr" for="tk-status" data-zh="状态">Status</label><select id="tk-status"></select><label class="sr" for="tk-sort" data-zh="排序">Sort</label><select id="tk-sort"></select></div>
+  <div id="tk-one" aria-live="polite"></div>
+  <div id="tk-list"></div>
+  <p class="small" id="tk-at"></p>
+  <p class="small"><span data-zh="想兑换其中的代币？复制其地址，然后粘贴到兑换页面。">To swap one of these, copy its address and paste it on the swap page.</span> <a href="#mainnet" data-zh="打开兑换">Open swap</a></p>
+</section>
+<section class="band measure">
+  <h2 data-zh="状态如何得出">How a status is decided</h2>
+  <div class="terms">
+    <div><h3 data-zh="跑路风险高">High rug risk</h3><p data-zh="首先检查。出现以下任一迹象即可：">Checked first. Any one of these is enough:</p><ul id="tk-risks"></ul><p data-zh="没有出现这些迹象，不代表代币安全。">A token without these signs is not proven safe.</p></div>
+    <div><h3 data-zh="买盘强劲">Strong buying</h3><p id="tk-buy"></p><h3 data-zh="卖盘强劲">Strong selling</h3><p id="tk-sell"></p><h3 data-zh="数据不足">Not enough data</h3><p id="tk-min"></p></div>
+    <div><h3 data-zh="数据的局限">What the data cannot tell you</h3><p data-zh="买入和卖出按交易笔数计算，不是金额。机器人可以伪造交易。这些界限由 Cropwell 选定，未经检验能否预测价格。">Buys and sales are counted by number, not by value, and bots can fake them. Cropwell chose these limits, and they have not been tested as a way to predict prices.</p><p data-zh="Cropwell 对每笔兑换收取费用，因此你的交易会使其获益。CWELL 与其他代币使用相同的规则。">Cropwell earns a fee on every swap made here, so it gains when you trade. CWELL is rated by the same rules as the rest.</p></div>
+  </div>
+  <h3 data-zh="来源与列表范围">Sources, and what is listed</h3>
+  <p><span data-zh="价格、交易笔数和资金池来自">Prices, trade counts and pools come from</span> <a href="https://dexscreener.com" target="_blank" rel="noreferrer">DEX Screener</a><span data-zh="。Base 上的合约扫描来自">. Contract scans on Base come from</span> <a href="https://honeypot.is" target="_blank" rel="noreferrer">Honeypot.is</a><span data-zh="，它会模拟一次买入和卖出，结果可能有误，且不支持 Robinhood Chain。">, which simulates a buy and a sale. It can be wrong, and it does not cover Robinhood Chain.</span></p>
+  <p data-zh="列表最多显示每个网络 40 个代币，按交易额选取，并非全部代币。付费推广不影响列表。ETH、USDC 等主要资产未列入。其他代币可按地址查询。查询时，只有代币地址会发送给这些来源。">The list holds up to 40 tokens per network, picked by trading volume, so it is not every token. DEX Screener's paid boosts and ads are not used to pick them. Main assets such as ETH and USDC are left out. Any other token can be looked up by address, and only that address is sent to the sources.</p>
+</section>
+</main>
+
+<main id="mainnet" hidden></main>
+
+<footer class="band foot"><b>Cropwell</b>
+  <p data-zh="独立开发的项目，开发过程中使用了 AI 协助。本网站内容仅供技术说明，不构成投资建议。我们绝不会索要助记词或私钥。">An independent project, built with help from AI. Everything here describes software and is not investment advice. We will never ask for your seed phrase or private key.</p>
+  <nav aria-label="Footer"><a href="#mainnet" data-zh="兑换">Swap</a><a href="#earn" data-zh="赚取利息">Earn</a><a href="#tokens" data-zh="代币列表">Tokens</a><a href="#pool" data-zh="流动性">Liquidity</a><a href="#bridge" data-zh="跨链">Bridge</a><a href="#agent" data-zh="AI 助手">AI assistant</a><a href="#tokenomics" data-zh="代币经济">Tokenomics</a><a href="#stats" data-zh="实时数据">Live data</a><a href="#status" data-zh="进度">Status</a><a href="#risks" data-zh="风险">Risks</a></nav></footer>
+<nav class="dock" aria-label="Cropwell"><a href="#mainnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg><span data-zh="兑换">Swap</span></a><a href="#earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M12 13c-5 0-7-3-7-7 5 0 7 3 7 7zM12 10c0-4 2-6 6-6 0 4-2 6-6 6zM5 20h14"/></svg><span data-zh="赚取利息">Earn</span></a><a href="#pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM9 15a3 3 0 0 0 3 3"/></svg><span data-zh="流动性">Liquidity</span></a><button type="button" data-menu aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span data-zh="更多">More</span></button></nav>
+<button id="toast" type="button" hidden></button>
+<dialog id="more" aria-label="Menu">
+  <h3 data-zh="主网（真实资金）">Mainnet, real money</h3><nav aria-label="Mainnet pages"><a href="#mainnet" data-zh="兑换">Swap</a><a href="#earn" data-zh="赚取利息">Earn</a><a href="#tokens" data-zh="代币列表">Tokens</a><a href="#pool" data-zh="流动性">Liquidity</a><a href="#bridge" data-zh="跨链">Bridge</a><a href="#agent" data-zh="AI 助手">AI assistant</a></nav>
+  <h3 data-zh="关于 Cropwell">About Cropwell</h3><nav aria-label="About pages"><a href="#home" data-zh="主页">Home</a><a href="#tokenomics" data-zh="代币经济">Tokenomics</a><a href="#stats" data-zh="实时数据">Live data</a><a href="#status" data-zh="进度">Status</a><a href="#risks" data-zh="风险">Risks</a></nav>
+  <button class="btn ghost" type="button" data-close data-zh="关闭">Close</button>
+</dialog>
+<dialog id="pick"></dialog>
+<script src="js/site.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

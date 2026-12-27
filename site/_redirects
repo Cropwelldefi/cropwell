@@ -1,0 +1,2 @@
+# Links that fill in the swap form, such as /swap/8453/ETH/USDC/0.002. The page checks every part.
+/swap/*  /swap/index.html  200

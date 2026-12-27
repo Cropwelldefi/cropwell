@@ -1,0 +1,19 @@
+# Release settings for Netlify. These override what is entered on the Netlify website.
+[build]
+  # Nothing is released unless every contract and site test passes.
+  command = "npm ci --prefix protocol && npm run build:checked && node --test test/*.test.js"
+  publish = "site"
+  # Skips the release (exit code 0) when nothing that affects the site changed.
+  # On the first build both references are the same commit, so it must not skip then.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src site netlify protocol scripts test package.json package-lock.json netlify.toml"
+
+# site/owner holds the project owner's signing page. It is for previews only and is never released.
+[context.production]
+  command = "npm ci --prefix protocol && npm run build:checked && node --test test/*.test.js && rm -rf site/owner"
+
+# The function that asks 0x for prices. It needs the environment variable ZEROX_API_KEY, set on the Netlify website.
+[functions]
+  directory = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
