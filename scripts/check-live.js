@@ -59,7 +59,7 @@ const same = (commit) => { try { execFileSync("git", ["diff", "--quiet", commit,
     need(/[\u4e00-\u9fff]/.test(await page.locator("#risks").innerText()) === (lang === "zh"), "wrong language");
     // A pull request is tried against the release before it, which may still have older links.
     if (process.env.VERSION !== "report") {
-      const broken = await page.evaluate(() => [...document.querySelectorAll("a[href^='#']")].map((a) => a.hash).filter((h) => !/^#(earn|pool|bridge|futures)/.test(h) && !document.querySelector(h)));
+      const broken = await page.evaluate(() => [...document.querySelectorAll("a[href^='#']")].map((a) => a.hash).filter((h) => !/^#(earn|pool|bridge|futures|launch)/.test(h) && !document.querySelector(h)));
       need(!broken.length, "links to missing pages: " + broken.join(", "));
     }
     for (const [tab, name] of [["mainnet", "swap"], ["earn", "earn"], ["pool", "liquidity"], ["bridge", "bridge"]]) {
@@ -70,6 +70,9 @@ const same = (commit) => { try { execFileSync("git", ["diff", "--quiet", commit,
     if (process.env.VERSION !== "report") {
       await page.goto(`${url}/#stats`); await page.waitForFunction(() => !/Loading|加载中/.test(document.querySelector("#stats").innerText) && /\d/.test(document.querySelector("#st-swaps b").textContent), null, { timeout: 20000 });
       await page.goto(`${url}/#tokens`); await page.waitForSelector("#tk-list .tk", { timeout: 20000 });
+      const { launch } = require("../site/js/mainnet-config.js"), sends = await page.evaluate(() => fetch("/js/mainnet-config.js", { cache: "no-store" }).then((r) => r.text())).then((t) => t.match(/\bsend: (\w+), open:/)?.[1]);
+      need(sends === String(launch.send), `the launch switch online is ${sends}, not ${launch.send}`);
+      if (!launch.send) { await page.goto(`${url}/#launch`); await page.locator("#mainnet").getByText(/Launches are not open yet|发行尚未开放/).first().waitFor({ timeout: 20000 }); }
       await page.goto(`${url}/#futures`); await page.locator("#x-live.on").waitFor({ timeout: 20000 }); if (!require("../site/js/mainnet-config.js").perps.open) need(/not open yet|尚未开放/.test(await page.locator("#x-go").innerText()) && await page.locator("#x-go").isDisabled(), "futures trading is not closed");
     }
     need(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the page is wider than the screen");
