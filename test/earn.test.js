@@ -25,6 +25,16 @@ test("every option is named once, holds a listed token and says what backs it", 
 test("APR and APY turn into each other correctly", () => {
   assert.ok(Math.abs(Rates.aprOf(0.0512711) - 0.05) < 1e-6); assert.ok(Math.abs(Rates.apyOfDaily(0.05) - 0.0512675) < 1e-6); assert.equal(Rates.aprOf(0), 0);
 });
+test("staking: listed tokens, each with its firm's own rate, and the cost of going in and out", () => {
+  assert.deepEqual(config.stakes.map((s) => [s.chain, s.asset]), [["8453", "wstETH"], ["8453", "cbETH"], ["8453", "rETH"]]); assert.deepEqual(Object.keys(Rates.STAKING), config.stakes.map((s) => s.id));
+  for (const s of config.stakes) { const t = config.chains[s.chain].tokens[s.asset]; assert.equal(ethers.getAddress(low(t.address)), t.address); assert.equal(t.dec, 18); assert.ok(config.pairOk("ETH", s.asset)); assert.ok(!config.vaults.some((v) => v.id === s.id)); }
+  const [lido, coinbase, rocket] = Object.values(Rates.STAKING).map((x) => x.read), near = (a, b) => assert.ok(Math.abs(a - b) < 1e-5, `${a} is not ${b}`);
+  near(lido({ data: { smaApr: 2.29 } }), 0.023163); near(coinbase({ apy: "0.0246" }), 0.0246); near(rocket({ yearlyAPR: "2.09" }), 0.021119);
+  for (const read of [lido, coinbase, rocket]) for (const bad of [null, {}, { apy: "" }, { apy: "9" }, { yearlyAPR: "x" }, { data: {} }]) assert.equal(read(bad), null);
+  near(Rates.roundTrip(25), 0.008); assert.ok(Math.abs(Rates.monthsBack(0.008, Rates.apyOfDaily(0.024)) - 4) < 0.01); assert.equal(Rates.monthsBack(0.008, null), null);
+  const csp = fs.readFileSync(path.join(__dirname, "../site/_headers"), "utf8"); for (const s of Object.values(Rates.STAKING)) assert.ok(csp.includes(" " + new URL(s.url).origin), s.url);
+  assert.deepEqual([...config.vaults, ...config.stakes].filter((o) => Rates.matches(o, { token: "ETH", net: "all", kind: "staking" })), config.stakes);
+});
 test("filters and order", () => {
   const all = { token: "all", net: "all", kind: "all" }, pick = (f) => config.vaults.filter((v) => Rates.matches(v, { ...all, ...f })), ids = (l) => l.map((v) => v.id);
   assert.equal(pick({}).length, config.vaults.length); assert.ok(pick({ token: "ETH" }).every((v) => v.asset === "WETH") && pick({ token: "ETH" }).length); assert.ok(pick({ net: "4663" }).every((v) => v.chain === "4663")); assert.ok(pick({ kind: "rwa" }).every((v) => v.kinds.includes("rwa"))); assert.equal(pick({ net: "4663", token: "EURC" }).length, 0);

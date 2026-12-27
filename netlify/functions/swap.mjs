@@ -11,10 +11,14 @@ const reply = (status, body) => new Response(JSON.stringify(body), { status, hea
 const bps = (n) => Number.isInteger(Number(n ?? NaN)) ? Number(n) : null;
 const fees = (f) => f && { amount: f.amount, token: f.token };
 
-export default async (request) => {
+// Whether the futures page may open positions where the visitor is. An unknown place counts as no.
+export const region = (geo) => { const c = geo?.country?.code, part = c + "-" + geo?.subdivision?.code; return { futures: !!c && !live.perps.blocked.includes(c) && !live.perps.blocked.includes(part), known: !!c }; };
+
+export default async (request, context) => {
   if (request.method !== "GET") return reply(405, { error: "method" });
   const key = process.env.ZEROX_API_KEY, q = new URL(request.url).searchParams, kind = q.get("kind");
   if (kind === "token") return token(q);
+  if (kind === "region") return reply(200, region(context?.geo));
   // One token for the #tokens page. It is here because the free Netlify plan allows few rate limits.
   if (kind === "check") {
     const id = q.get("chain"), address = (q.get("address") || "").toLowerCase(); if (!chains.includes(id) || !rules.isAddress(address)) return reply(400, { error: "input" });

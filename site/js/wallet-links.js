@@ -1,4 +1,4 @@
-// A normal phone browser has no wallet in it. These links open the swap, earn, liquidity or bridge page inside a wallet app's own browser, where one is present.
+// A normal phone browser has no wallet in it. These links open the swap, earn, liquidity, bridge or launch page inside a wallet app's own browser, where one is present.
 (function (root) {
   const onPhone = (agent) => /Android|iPhone|iPad|iPod/i.test(agent);
   // page: full address of the page to open. Sources: docs.metamask.com "Use deeplinks", web3.bitget.com/en/docs/reference/deeplink
@@ -10,7 +10,7 @@
     ["Trust Wallet", "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(page)],
   ];
   if (typeof module === "object") { module.exports = { onPhone, links }; return; }
-  const { L } = root.CW, here = () => location.origin + ({ "#earn": "/earn/", "#pool": "/pool/", "#bridge": "/bridge/" }[location.hash.split("/")[0]] || root.CW.tradePath());
+  const { L } = root.CW, here = () => location.origin + ({ "#earn": "/earn/", "#pool": "/pool/", "#bridge": "/bridge/", "#launch": "/launch/", "#futures": "/futures/" }[location.hash.split("/")[0]] || root.CW.tradePath());
   // Fills the dialog for a phone without a wallet.
   root.CWPhone = { on: () => onPhone(navigator.userAgent), show(box) {
     const page = here();

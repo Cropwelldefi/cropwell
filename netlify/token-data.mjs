@@ -30,6 +30,20 @@ const shape = (id, address, p, scan) => {
   const { base, symbol, name, ...rest } = p || {};
   return { address, symbol: symbol || "", name: name || "", lookalike: rules.lookalike(live.chains[id], token, id, address, symbol || ""), interest: rules.interest(token, id, address), pool: p ? rest : null, scan };
 };
+// Clanker's own contracts say whether a token was launched with a part for the project owner. All of its tokens end in "cccc".
+const known = new Map();
+async function launched(id, address) {
+  const key = id + address, l = live.chains[id].launch; if (!l || !address.endsWith("cccc")) return null; if (known.has(key)) return known.get(key);
+  const read = async (to, data) => { const r = await fetch(live.chains[id].rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] }), signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).result || ""; };
+  const word = (hex, n) => hex.slice(2 + n * 64, 66 + n * 64);
+  try {
+    // creatorRights(token) gives the pool as its 5th word; poolConfig(pool) gives the integrator, who gets that part, as its 15th.
+    const pool = word(await read(l.factory, "0x39b372a1" + address.slice(2).padStart(64, "0")), 4); if (!/[1-9a-f]/.test(pool)) return null;
+    const who = word(await read(l.hook, "0x0885f732" + pool), 14), ours = who.slice(24) === low(live.fee.recipient).slice(2) ? "launch" : null;
+    if (known.size > 2000) known.clear(); known.set(key, ours); return ours;
+  } catch (e) { console.error("launched", id, String(e?.message).slice(0, 60)); return null; }
+}
+const withInterest = async (id, t) => ({ ...t, interest: t.interest || await launched(id, t.address) });
 const hidden = (id, address) => (live.launch?.hidden || []).some((a) => low(a) === `${id}:${address}`);
 
 /* ---------- contract scans ---------- */
@@ -75,11 +89,11 @@ export async function list(id) {
   for (let i = 0; i < first.length; i += BATCH) again.push(get(`${DEX}/tokens/v1/${slug}/${first.slice(i, i + BATCH).map((p) => p.base).join(",")}`).catch(() => []));
   const wanted = new Set(first.map((p) => p.base)), all = [...first, ...(await Promise.all(again)).flat().map((p) => pool(p, slug)).filter((p) => p && wanted.has(p.base))];
   const chosen = [...largest(all).values()].sort(byVolume);
-  return { at: Math.floor(Date.now() / 1000), chain: Number(id), scanned: !!SCANNED[id] || rules.goplus, tokens: await each(chosen, async (p) => shape(id, p.base, p, await scan(id, p.base))) };
+  return { at: Math.floor(Date.now() / 1000), chain: Number(id), scanned: !!SCANNED[id] || rules.goplus, tokens: await each(chosen, async (p) => withInterest(id, shape(id, p.base, p, await scan(id, p.base)))) };
 }
 // One token by address, with the same rules. Null when DEX Screener knows no pool for it.
 export async function one(id, address) {
   const slug = SLUG[id], x = await get(`${DEX}/token-pairs/v1/${slug}/${address}`), p = largest((Array.isArray(x) ? x : []).map((y) => pool(y, slug)).filter((y) => y?.base === address)).get(address);
-  return { at: Math.floor(Date.now() / 1000), chain: Number(id), scanned: !!SCANNED[id] || rules.goplus, token: shape(id, address, p, await scan(id, address)) };
+  return { at: Math.floor(Date.now() / 1000), chain: Number(id), scanned: !!SCANNED[id] || rules.goplus, token: await withInterest(id, shape(id, address, p, await scan(id, address))) };
 }
 export const chains = Object.keys(SLUG);

@@ -57,3 +57,18 @@ test("one token by address, and an unfinished simulation counts as no scan", asy
   asked.length = 0; const [, y] = await ask({ chain: "4663" }); assert.equal(y.scanned, false); assert.equal(y.token.pool, null); assert.equal(asked.length, 1);
   asked.length = 0; for (const q of [{ chain: "1" }, { address: "0x1" }]) assert.equal((await ask(q))[0], 400); assert.equal(asked.length, 0);
 });
+test("a token launched through Cropwell is marked by reading Clanker's contracts, whatever happens to that read", async (t) => {
+  const live = (await import("../site/js/mainnet-config.js")).default, ethers = require("../protocol/node_modules/ethers"), K = require("../site/js/mainnet-launch.js"), { one } = await import("../netlify/token-data.mjs"), real = globalThis.fetch, z = ethers.ZeroAddress, pid = "0x" + "cd".repeat(32);
+  const F = new ethers.Interface(K.FACTORY), H = new ethers.Interface(K.HOOK); t.after(() => { globalThis.fetch = real; }); t.mock.method(console, "error", () => {});
+  const ask = async (address, integrator) => {
+    globalThis.fetch = async (u, init) => {
+      if (u !== live.chains[8453].rpc) return Response.json([]);
+      const { to, data } = JSON.parse(init.body).params[0], factory = to === live.chains[8453].launch.factory; if (!integrator) return new Response("busy", { status: 429 });
+      if (factory) assert.equal(F.parseTransaction({ data }).args[0].toLowerCase(), address); else assert.equal(H.parseTransaction({ data }).args[0], pid);
+      return Response.json({ result: factory ? F.encodeFunctionResult("creatorRights", [[z, z, z, z, pid, false]]) : H.encodeFunctionResult("poolConfig", [true, false, address, z, z, z, [0, 0, 0, z], [0, 0], 1, true, integrator, z, [0, 0, 0, 0, 0, 0, 0n]]) });
+    };
+    return (await one("8453", address)).token.interest;
+  };
+  assert.equal(await ask("0x" + "1".repeat(36) + "cccc", live.fee.recipient), "launch"); assert.equal(await ask("0x" + "2".repeat(36) + "cccc", "0x" + "9".repeat(40)), null);
+  assert.equal(await ask("0x" + "3".repeat(36) + "cccc", null), null); assert.equal(await ask("0x" + "4".repeat(40), live.fee.recipient), null);
+});

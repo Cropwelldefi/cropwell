@@ -1,5 +1,5 @@
 // Reads every vault on the Earn page on mainnet and fails if they differ from what the site says. Nothing is signed or sent.
-const { ethers } = require("ethers"), config = require("../site/js/mainnet-config.js"), V = require("../site/js/mainnet-vault.js");
+const { ethers } = require("ethers"), config = require("../site/js/mainnet-config.js"), V = require("../site/js/mainnet-vault.js"), Rates = require("../site/js/mainnet-rates.js");
 const problems = [], check = async (name, f) => { try { console.log(`ok   ${name}: ${await f()}`); } catch (e) { problems.push(name); console.log(`FAIL ${name}: ${e.why || e.message.split("\n")[0]}`); } };
 const GATES = ["receiveSharesGate", "sendSharesGate", "receiveAssetsGate", "sendAssetsGate"], need = (ok, why) => { if (!ok) throw new Error(why); };
 
@@ -21,11 +21,11 @@ const GATES = ["receiveSharesGate", "sendSharesGate", "receiveAssetsGate", "send
       return `${ethers.formatUnits(s.total_assets, dec)} in the vault, ${ethers.formatUnits(s.withdrawable_assets, dec)} free, ${(y.apy * 100).toFixed(2)}% over the past week as a yearly rate`;
     });
   }
-  // The assets behind the loans come from Morpho's other service, and the staking rate from Lido. The page asks both from the visitor's browser.
+  // The assets behind the loans come from Morpho's other service, and the staking rates from each staking firm. The page asks both from the visitor's browser.
   await check("what backs the loans", async () => {
     const v = config.vaults[0], r = await fetch("https://api.morpho.org/graphql", { method: "POST", headers: { "content-type": "application/json", origin: "https://example.com" }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ query: `{vaultV2ByAddress(address:"${v.address}",chainId:${v.chain}){listed caps(first:100){items{allocation data{... on CollateralCapData{collateralToken{symbol name}}}}}}}` }) });
     need(r.headers.get("access-control-allow-origin"), "closed to other sites"); const x = (await r.json()).data.vaultV2ByAddress, all = x.caps.items.filter((c) => c.data?.collateralToken && Number(c.allocation)); need(x.listed && all.length, "no answer"); return all.map((c) => c.data.collateralToken.symbol).join(", ");
   });
-  await check("Lido's rate", async () => { const r = await fetch("https://eth-api.lido.fi/v1/protocol/steth/apr/sma", { headers: { origin: "https://example.com" }, signal: AbortSignal.timeout(20000) }), n = (await r.json()).data.smaApr; need(r.headers.get("access-control-allow-origin") === "*" && n > 0 && n < 20, "the answer has changed shape"); return n + "%"; });
+  for (const s of config.stakes) await check(`${s.by}'s rate`, async () => { const r = await fetch(Rates.STAKING[s.id].url, { headers: { origin: "https://example.com" }, signal: AbortSignal.timeout(20000) }), y = Rates.STAKING[s.id].read(await r.json()); need(r.headers.get("access-control-allow-origin") === "*" && y > 0.005 && y < 0.2, "the answer has changed shape"); return `${(100 * Rates.aprOf(y)).toFixed(2)}% APR, ${(100 * y).toFixed(2)}% APY`; });
   if (problems.length) { console.log("\nProblems: " + problems.join("; ")); process.exit(1); }
 })();

@@ -27,13 +27,13 @@
   function route() {
     // Old links to the removed practice pages.
     if (["#swap", "#trade"].includes(location.hash)) return location.replace("#mainnet");
-    const h = location.hash.slice(1).split("/")[0] || "home", main = ["mainnet", "earn", "pool", "bridge"].includes(h), terms = h === "tokenomics", agent = h === "agent", stats = h === "stats", tokens = h === "tokens";
+    const h = location.hash.slice(1).split("/")[0] || "home", main = ["mainnet", "earn", "pool", "bridge", "launch", "futures"].includes(h), terms = h === "tokenomics", agent = h === "agent", stats = h === "stats", tokens = h === "tokens";
     $("#site").hidden = main || terms || agent || stats || tokens; $("#agent").hidden = !agent; $("#mainnet").hidden = !main; $("#tokenomics").hidden = !terms; $("#stats").hidden = !stats; $("#tokens").hidden = !tokens;
     $("#notice-real").hidden = !main;
     if (main) {
       scrollTo(0, 0);
       if (CW.showMainnet) return CW.showMainnet();
-      loadingMain ||= scripts(["vendor/ethers.js", "js/wallet-links.js", "js/mainnet-config.js", "js/mainnet-link.js", "js/mainnet-token.js", "js/mainnet-verify.js", "js/mainnet-vault.js", "js/mainnet-lp.js", "js/mainnet-route.js", "js/mainnet.js", "js/mainnet-rates.js", "js/mainnet-earn.js", "js/mainnet-pool.js", "js/mainnet-bridge.js"])
+      loadingMain ||= scripts(["vendor/ethers.js", "js/wallet-links.js", "js/mainnet-config.js", "js/mainnet-link.js", "js/mainnet-token.js", "js/mainnet-verify.js", "js/mainnet-vault.js", "js/mainnet-lp.js", "js/mainnet-route.js", "js/mainnet-launch.js", "js/mainnet.js", "js/mainnet-rates.js", "js/mainnet-earn.js", "js/mainnet-pool.js", "js/mainnet-bridge.js", "js/mainnet-launchpad.js", "js/mainnet-hl.js", "js/chart.js", "js/mainnet-futures.js"])
         .then(route).catch(() => { loadingMain = null; $("#mainnet").textContent = L("This page could not be loaded. Reload to try again.", "页面加载失败，请刷新重试。"); });
       return;
     }

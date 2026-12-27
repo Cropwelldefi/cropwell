@@ -3,6 +3,7 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
 import live from "../../site/js/mainnet-config.js";
+import rates from "../../site/js/mainnet-rates.js";
 import link from "../../site/js/mainnet-link.js";
 import swap from "./swap.mjs";
 import token from "../../src/token.json" with { type: "json" };
@@ -75,8 +76,8 @@ function build(origin) {
   });
 
   server.registerTool("get_earn_info", {
-    title: "Get Earn vault figures", annotations: readOnly,
-    description: "Shows the Morpho lending vaults on the chosen network: past 7-day rate as APY and APR, size, free money and what backs the loans. It cannot deposit or withdraw.",
+    title: "Get Earn figures: vaults and staking", annotations: readOnly,
+    description: "Shows the Morpho lending vaults on the chosen network: past 7-day rate as APY and APR, size, free money and what backs the loans. Also shows the staked ETH tokens on Base with their recent rate. It cannot deposit, withdraw or stake.",
     inputSchema: z.object({ network }),
   }, async ({ network: name }) => {
     const chain = ids[name], { tokens } = live.chains[chain], percent = (n) => Number.isFinite(n) ? `${(n * 100).toFixed(2)}%` : "not available";
@@ -87,8 +88,12 @@ function build(origin) {
       const money = (x) => /^\d+$/.test(x) ? `${decimal(x, tokens[v.asset].dec)} ${v.asset}` : "not available";
       return { vault: v.name, runBy: v.by, address: v.address, token: v.asset, past7DaysApy: percent(y), past7DaysApr: percent(Math.log(1 + y)), inVault: money(state?.total_assets), freeToWithdraw: money(state?.withdrawable_assets), loansBackedBy: v.kinds.map((k) => backs[k]).join("; "), ...(v.small && { size: "small vault" }), page: `${origin}/#earn/${v.id}` };
     }));
+    const staking = await Promise.all(live.stakes.filter((s) => s.chain === chain).map(async (s) => {
+      const y = await fetch(rates.STAKING[s.id].url, { signal: AbortSignal.timeout(8000) }).then((r) => r.ok ? r.json() : null).then(rates.STAKING[s.id].read).catch(() => null);
+      return { name: s.name, runBy: s.by, token: s.asset, address: tokens[s.asset].address, recentApr: percent(y == null ? NaN : rates.aprOf(y)), recentApy: percent(y ?? NaN), fee: `Staking and unstaking are swaps: ${live.fee.bps / 100}% each to the project owner, and usually 0.15% each to 0x`, page: `${origin}/#earn/${s.id}` };
+    }));
     return ok({
-      network: name, vaults, cropwellFee: "none", page: `${origin}/earn/`,
+      network: name, vaults, ...(staking.length && { staking }), cropwellFeeOnVaults: "none", page: `${origin}/earn/`,
       notes: ["Rates are from the past, after the vaults' own fees, and are not a promise or forecast. APY counts interest on interest, APR does not.", "A higher rate usually means more risk. Deposits can lose value, are not insured, and withdrawals can have to wait.", "The vaults are run by outside firms, not Cropwell. Their fees and further risks are shown on each vault's page."],
     });
   });

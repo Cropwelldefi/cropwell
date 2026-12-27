@@ -26,8 +26,12 @@ for (const [chainId, port] of [[46630, 8611], [84532, 8612]]) test(`deploys on $
   await D.sweep({ ethers, provider, key: w.privateKey, to: owner }); assert.ok(await provider.getBalance(owner) > 0n);
 });
 test("mainnet ids are refused", () => assert.rejects(D.run({ chainId: 8453 })));
-test("the public site has no deployment page and makes no keys", () => {
-  const dir = path.join(__dirname, "../site/js"), own = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+test("the public site has no deployment page, and makes no key except the futures page's trading key", () => {
+  const dir = path.join(__dirname, "../site/js"), read = (f) => fs.readFileSync(path.join(dir, f), "utf8"), rest = fs.readdirSync(dir).filter((f) => f !== "mainnet-futures.js").map(read).join("\n");
   assert.ok(!fs.existsSync(path.join(dir, "deployer.js")));
-  assert.doesNotMatch(own + fs.readFileSync(path.join(__dirname, "../src/index.html"), "utf8"), /createRandom|privateKey|new ethers\.Wallet|#deploy/);
+  assert.doesNotMatch(rest + fs.readFileSync(path.join(__dirname, "../src/index.html"), "utf8"), /createRandom|privateKey|new ethers\.Wallet|#deploy/);
+  // Allowed by the owner on 27 December 2026: one key, kept in this browser, read in one place only to sign, never logged or sent.
+  const page = read("mainnet-futures.js"), count = (r) => (page.match(r) || []).length;
+  assert.deepEqual([/createRandom/g, /privateKey/g, /new ethers\.Wallet/g, /\.secret\b/g, /#deploy|console\./g].map(count), [1, 1, 1, 1, 0]);
+  assert.match(page, /new ethers\.Wallet\(k\.secret\)\.signTypedData\(/);
 });

@@ -22,7 +22,7 @@ npm run build:checked   # build, and stop if any contract test fails
 | `src/` | Page source (`index.html`) and the real token's address (`token.json`) |
 | `site/` | The folder to host. Built files in it are not committed |
 | `site/js/mainnet*.js` | Mainnet swap, bridge, Earn and liquidity pages, their settings and their checks |
-| `netlify/functions/` | Server functions: `swap.mjs` asks 0x for prices, `mcp.mjs` serves AI apps, `stats.mjs` collects the live data, `tokens.mjs` serves the token list |
+| `netlify/functions/` | Server functions: `swap.mjs` asks 0x for prices, `mcp.mjs` serves AI apps, `stats.mjs` collects the live data, `tokens.mjs` serves the token list, `launch.mjs` says where the launch form is shown |
 | `protocol/contracts/` | Solidity contracts, not used by the site |
 | `protocol/scripts/` | Deployment steps, used by the tests and the testnet deployer |
 | `protocol/test/` | Contract tests |

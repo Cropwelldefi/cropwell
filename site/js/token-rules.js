@@ -54,7 +54,7 @@
   // A token that borrows the symbol of a listed one, or CWELL's, under another address.
   const lookalike = (chain, token, chainId, address, symbol) => /^c+w+e+l+$/i.test(symbol) ? !(token.address && token.chainId === Number(chainId) && same(token.address, address))
     : Object.entries(chain.tokens).some(([k, t]) => same(k, symbol) && !same(t.address, address));
-  // Tokens the project owner earns from beyond the swap fee. Add launched tokens here when the launchpad opens.
+  // Tokens the project owner earns from beyond the swap fee. Tokens launched here are found on the network, in netlify/token-data.mjs.
   const interest = (token, chainId, address) => !!token.address && token.chainId === Number(chainId) && same(token.address, address) ? "cwell" : null;
   const api = { LIMITS, goplus, rate, lookalike, interest, sum, share };
   if (typeof module === "object") module.exports = api; else root.CWRules = api;

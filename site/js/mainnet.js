@@ -151,12 +151,13 @@
     }, 700);
     paint();
   }
+  const trade = () => [S.chain, S.from, S.to].join();
   // Fetches a firm quote and refuses it unless the calldata does what the screen says.
   async function firm(a) {
     const q = await ask("quote", a, S.me), want = { sell: tok(S.from).address, buy: tok(S.to).address, amount: a, slippageBps: S.slip, taker: S.me, feeToken: tok(feeKey()).address };
     const { settler, min, out } = CWVerify.checkQuote({ ethers, config: C, want, quote: q });
     if (!await CWVerify.isGenuine({ ethers, config: C, provider: S.signer.provider, settler })) throw new Error(L("Quote refused: 0x's registry does not list this contract as genuine.", "已拒绝报价：0x 注册表未将该合约列为正版。"));
-    return { q, min, out, a, at: Date.now() };
+    return { q, min, out, a, at: Date.now(), of: trade() };
   }
   // Compares the rate with that of a trade a hundredth of the size. Null when that cannot be measured.
   async function impact(a, out) {
@@ -199,13 +200,13 @@
     const k = pasted(), lost = way?.back != null ? Math.max(0, 100 * (1 - Number(way.back) / Number(f.a))) : null, signs = k ? warnings(k, f.q) : [];
     if (way?.tax && !signs.some(([t]) => /sell|卖出时会收取/.test(t))) signs.push([L(`It takes a ${way.tax / 100}% tax when you sell. That is not Cropwell's fee.`, `卖出时会收取 ${way.tax / 100}% 的税，这不是 Cropwell 的费用。`), way.tax > 1000 ? "bad" : "warn"]);
     const stuck = !!way?.none, block = stuck || (hit != null && hit > 15), warn = hit == null ? L("The price impact could not be measured. Compare the rate with another source before you confirm.", "无法测算价格影响，确认前请与其他来源比较汇率。") : hit > 3 ? L(`This trade is large for the market: you lose about ${pct(hit)} on price.`, `该交易相对市场偏大：价格上约损失 ${pct(hit)}。`) + (hit > 15 ? " " + L("It is blocked above 15%. Use a smaller amount.", "超过 15% 已被阻止，请减少数量。") : "") : "";
-    box.innerHTML = `<h3>${L("Check this swap", "核对兑换")}</h3>${moved ? `<p class="note">${L("The price changed. These are the new numbers.", "价格已变动，以下为最新数字。")}</p>` : ""}
+    box.innerHTML = `<h3>${S.act?.title || L("Check this swap", "核对兑换")}</h3>${moved ? `<p class="note">${L("The price changed. These are the new numbers.", "价格已变动，以下为最新数字。")}</p>` : ""}
       <dl class="kv"><dt>${L("You pay", "支付")}</dt><dd>${show(f.a, S.from, 18)}</dd><dt>${L("You receive about", "约可收到")}</dt><dd>${show(f.out, S.to, 8)}</dd><dt>${L("Minimum received", "最少收到")}</dt><dd>${show(f.min, S.to, 8)}</dd><dt>${L("Slippage limit", "滑点上限")}</dt><dd>${S.slip / 100}%</dd>
       ${feeRows(f.q)}<dt>${L("Price impact", "价格影响")}</dt><dd>${hit == null ? "–" : pct(hit)}</dd>${way ? `<dt>${L("If you sold it straight back", "如果立即卖回")}</dt><dd>${lost == null ? "–" : `${L("about", "约")} ${show(way.back, S.from)} (−${pct(lost)})`}</dd>` : ""}<dt>${L("Network cost, estimated", "网络费用（估算）")}</dt><dd>${net}</dd><dt>${L("Network", "网络")}</dt><dd>${n.name}</dd><dt>${L("Route", "路径")}</dt><dd>${esc(f.q.sources.join(", ").replaceAll("_", " ")) || "0x"}</dd></dl>
       <p class="small" style="margin-top:12px">${L("The Cropwell fee goes to", "Cropwell 费用收款地址")} <a href="${n.scan}/address/${C.fee.recipient}" target="_blank" rel="noreferrer" style="overflow-wrap:anywhere">${C.fee.recipient}</a>. ${L("Both fees and the pools' own fees are already taken out of the amount you receive. The network cost is extra.", "两项费用及资金池自身的手续费已从到账数量中扣除，网络费用另计。")}</p>
       ${warn ? `<p class="note">${warn}</p>` : ""}${stuck ? `<p class="note">${L("Blocked: 0x finds no way to sell this token back, so your money could be stuck in it.", "已阻止：0x 找不到卖回该代币的路径，你的资金可能被困。")}</p>` : way && lost == null ? `<p class="note">${L("We could not check whether this token can be sold back.", "我们无法检查该代币能否卖回。")}</p>` : ""}
       ${k ? `<div class="note"><b>${L("Cropwell has not checked this token.", "Cropwell 未核查此代币。")}</b> ${L("Anyone can create a token with any name. Compare the whole address with one from a source you trust:", "任何人都可以用任意名称创建代币。请将完整地址与可信来源核对：")} <a href="${n.scan}/token/${k}" target="_blank" rel="noreferrer" style="overflow-wrap:anywhere">${ethers.getAddress(k)}</a>${warnList(signs)}</div>${k === S.to ? `<label class="tick"><input type="checkbox" id="m-sure"> ${L("I compared the address, and I know I can lose everything I pay.", "我已核对地址，并了解可能损失全部支付金额。")}</label>` : ""}` : ""}${need ? `<p class="small" style="margin-top:12px">${L(`Your wallet will ask twice: first to let 0x use exactly ${show(f.a, S.from, 18)}, then to swap.`, `钱包会请求两次：先授权 0x 使用 ${show(f.a, S.from, 18)}（仅此数量），然后兑换。`)}</p>` : ""}
-      <button class="btn" data-ok${block || k && k === S.to ? " disabled" : ""}>${need ? L("Approve and swap", "授权并兑换") : L("Swap with real funds", "使用真实资金兑换")}</button><button class="btn ghost" data-x>${L("Cancel", "取消")}</button>`;
+      <button class="btn" data-ok${block || k && k === S.to ? " disabled" : ""}>${need ? L("Approve and swap", "授权并兑换") : S.act?.ok || L("Swap with real funds", "使用真实资金兑换")}</button><button class="btn ghost" data-x>${L("Cancel", "取消")}</button>`;
     box.querySelector("[data-x]").onclick = () => box.close(); box.querySelector("[data-ok]").onclick = () => { box.close(); run(f, need); };
     if (box.querySelector("#m-sure")) box.querySelector("#m-sure").onchange = (e) => { box.querySelector("[data-ok]").disabled = block || !e.target.checked; };
     if (!box.open) box.showModal();
@@ -213,11 +214,14 @@
   async function run(f, need) {
     if (S.busy) return;
     S.busy = true; paint(); let moved = false;
+    // Opening another page halfway must not turn this into another trade.
+    const still = () => { if (f.of !== trade()) throw new Error(L("The page changed during this trade. Start again.", "交易过程中页面已更改，请重新开始。")); };
     try {
+      still();
       const who = S.me; await attach(); if (S.me !== who) throw new Error(L("The wallet account changed. Start again.", "钱包账户已更改，请重新开始。"));
-      if (need) await track(L(`Allow ${show(f.a, S.from, 18)}`, `授权 ${show(f.a, S.from, 18)}`), () => erc(S.from).approve(C.allowanceHolder, f.a));
+      still(); if (need) await track(L(`Allow ${show(f.a, S.from, 18)}`, `授权 ${show(f.a, S.from, 18)}`), () => erc(S.from).approve(C.allowanceHolder, f.a));
       // A quote is only good for moments. A worse one goes back on screen instead of into the wallet.
-      if (need || Date.now() - f.at > 20000) { const g = await firm(f.a); if (g.min < f.min) moved = true; else f = g; }
+      still(); if (need || Date.now() - f.at > 20000) { const g = await firm(f.a); still(); if (g.min < f.min) moved = true; else f = g; }
       if (!moved) {
         const t = f.q.transaction, tx = { to: t.to, data: t.data, value: BigInt(t.value || 0) };
         await track(L(`Swap ${show(f.a, S.from)} to ${nm(S.to)}`, `将 ${show(f.a, S.from)} 兑换为 ${nm(S.to)}`), async () => S.signer.sendTransaction({ ...tx, gasLimit: await S.signer.estimateGas(tx) * 12n / 10n }));
@@ -242,15 +246,18 @@
     $("#m-info").innerHTML = p ? `<dt>${L("Minimum received", "最少收到")}</dt><dd>${show(BigInt(p.minBuyAmount), S.to, 8)}</dd>${feeRows(p)}` : `<dt>${L(`Cropwell fee, to the project owner`, `Cropwell 费用，归项目方`)}</dt><dd>${FEE}%</dd><dt>${L("0x fee on some pairs, to 0x", "部分交易对的 0x 费用，归 0x")}</dt><dd>0.15%</dd>`;
     $("#m-hint").textContent = S.note || (S.text && !a ? L("Enter a number above zero.", "请输入大于零的数字。") : over ? (S.from === "ETH" ? L("More than your balance, after keeping a little ETH for the network cost.", "扣除少量网络费用后，超过你的余额。") : L("That is more than your balance.", "超过你的余额。")) : "");
     if (pasted() && $("#m-signs")) $("#m-signs").innerHTML = scans[S.chain + pasted()]?.busy ? `<p>${L("Checking for warning signs…", "正在检查风险迹象…")}</p>` : warnList(warnings(pasted(), p)) || `<p>${L("GoPlus' public scan reports no known warning signs. That does not make it safe.", "GoPlus 公开扫描未发现已知风险迹象，但这并不代表安全。")}</p>`;
-    const go = $("#m-go"); go.textContent = !S.ready ? L("Not open yet", "尚未开放") : !S.me ? L("Connect wallet", "连接钱包") : S.busy ? L("Working…", "处理中…") : L("Review swap", "核对兑换"); go.disabled = !S.ready || S.busy || (!!S.me && (!a || over || !p));
+    const go = $("#m-go"); go.textContent = !S.ready ? L("Not open yet", "尚未开放") : !S.me ? L("Connect wallet", "连接钱包") : S.busy ? L("Working…", "处理中…") : S.act?.go || L("Review swap", "核对兑换"); go.disabled = !S.ready || S.busy || (!!S.me && (!a || over || !p));
     root.querySelectorAll("select,input,.seg button,.flip,#m-wallet").forEach((x) => { x.disabled = S.busy; });
   }
   function draw() {
     if (root.hidden) return;
+    S.act = null;   // The Earn page's staking form sets its own words here.
     if (S.over && location.hash !== "#bridge" && !S.busy) over(null);
     if (/^#earn(\/|$)/.test(location.hash)) return CW.drawEarn();
     if (location.hash === "#bridge") return CW.drawBridge();
     if (location.hash === "#pool") return CW.drawPool();
+    if (location.hash.startsWith("#launch")) return CW.drawLaunch();
+    if (location.hash === "#futures") return CW.drawFutures();
     const opts = (list, sel) => list.map(([k, t]) => `<option value="${k}"${k === sel ? " selected" : ""}>${t}</option>`).join(""), names = [...Object.keys(chain().tokens).map((k) => [k, k]), ...Object.keys(own()).map((k) => [k, nm(k)])], row = ([k, t]) => `<dt>${k}<br><span class="small">${t.name}</span></dt><dd>${k === "ETH" ? L("native", "原生") : `<a href="${chain().scan}/token/${t.address}" target="_blank" rel="noreferrer">${short(t.address)}</a>`}</dd>`;
     const bridged = [S.from, S.to].some((k) => tok(k).bridged), k = pasted(); rescan();
     root.innerHTML = `<div class="bar"><h1 class="h2">${L("Swap on mainnet", "主网兑换")}</h1><div class="ctl"><label class="sr" for="m-net">${L("Network", "网络")}</label><select id="m-net">${opts(Object.entries(C.chains).map(([k, n]) => [k, n.name]).reverse(), S.chain)}</select><button class="btn" id="m-wallet" type="button">${S.me ? short(S.me) : L("Connect wallet", "连接钱包")}</button></div></div>
@@ -281,10 +288,12 @@
     if (k) $("#m-forget").onclick = () => forget(k);
     log(); paint();
   }
-  // The Earn and Liquidity pages (mainnet-earn.js, mainnet-pool.js) use the same wallet, network and transaction list.
+  // The Earn, Liquidity and Launch pages (mainnet-earn.js, mainnet-pool.js, mainnet-launchpad.js) use the same wallet, network and transaction list.
   // The trade on screen as a link, for opening it in a wallet app.
   CW.tradePath = () => { const t = CWLink.read([S.chain, S.from, S.to, S.text.trim()].join("/"), C); return t ? CWLink.path(t) : "/swap/"; };
   CW.real = { S, chain, attach, balances, connect, choose, use, over, explain, note, track, log, draw, short, esc, lookUp, signsOf, warnList, swapFor: add };
+  // The staking form on the Earn page is this swap form with the two tokens fixed.
+  Object.assign(CW.real, { review, reprice, paint, spendable, tok });
   CW.listeners.push(draw);
   CW.showMainnet = () => {
     S.note = ""; draw();

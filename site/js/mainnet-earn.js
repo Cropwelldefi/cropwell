@@ -1,5 +1,6 @@
 /* global ethers, CWMainnet, CWVault, CWRates */
-// Earn with real money: the list of options (mainnet-rates.js) and, for each vault, deposits straight from the user's wallet. Cropwell takes no fee and holds nothing.
+// Earn with real money: the list of options (mainnet-rates.js), deposits into each vault straight from the user's wallet, and staking.
+// Vaults: no Cropwell fee. Staking is a swap (mainnet.js) with the usual swap fee. Cropwell holds nothing in either case.
 {
   const CW = window.CW, { L } = CW, R = CW.real, { S, esc, short } = R, $ = (s) => document.querySelector(s), root = $("#mainnet");
   const E = { mode: "deposit", text: "", pos: null, id: null, backing: {} };
@@ -43,7 +44,9 @@
     const out = {}; await Promise.all(CWMainnet.vaults.filter((v) => v.chain === S.chain).map(async (v) => {
       const c = new ethers.Contract(v.address, CWVault.VAULT, S.signer), n = await c.balanceOf(S.me); if (!n) return;
       out[v.id] = Number(ethers.formatUnits(await c.previewRedeem(n), R.chain().tokens[v.asset].dec)).toLocaleString(loc(), { maximumSignificantDigits: 5 }) + " " + v.asset;
-    })); if (who === S.chain + S.me) { CWRates.held = out; CWRates.rows(out); }
+    }));
+    for (const v of CWMainnet.stakes) { const n = v.chain === S.chain && S.bal[v.asset]; if (n) out[v.id] = Number(ethers.formatUnits(n, R.tok(v.asset).dec)).toLocaleString(loc(), { maximumSignificantDigits: 5 }) + " " + v.asset; }
+    if (who === S.chain + S.me) { CWRates.held = out; CWRates.rows(out); }
   }
 
   /* ---------- review and send ---------- */
@@ -99,7 +102,8 @@
   function facts() {
     if (!$("#e-facts")) return;
     const v = vault(), x = CWRates.stats[v.id] || {}, none = x.done ? L("not available", "暂无") : "…", p = E.pos, rate = (n) => n == null ? none : CWRates.pct(n), b = E.backing[v.id];
-    $("#e-facts").innerHTML = `<dt>${L("APY, past 7 days", "APY，过去 7 天")}</dt><dd>${rate(x.week)}</dd><dt>${L("APR, past 7 days", "APR，过去 7 天")}</dt><dd>${rate(x.week == null ? null : CWRates.aprOf(x.week))}</dd>${v.swap ? "" : `<dt>${L("APY, past 30 days", "APY，过去 30 天")}</dt><dd>${rate(x.month)}</dd><dt>${L("In the vault, from all users", "金库总额（全部用户）")}</dt><dd>${x.total != null ? CWRates.big(x.total, v) : none}</dd><dt>${L("Free to withdraw now, for all users", "当前可取总额（全部用户）")}</dt><dd>${x.free != null && x.total ? `${CWRates.big(x.free, v)} (${pct(100 * Number(x.free) / Number(x.total))})` : none}</dd>`}`;
+    const recent = v.swap ? [L("APR, recent", "APR，近期"), L("APY, recent", "APY，近期")] : [L("APR, past 7 days", "APR，过去 7 天"), L("APY, past 7 days", "APY，过去 7 天")], back = CWRates.monthsBack(CWRates.COST, x.week);
+    $("#e-facts").innerHTML = `<dt>${recent[0]}</dt><dd class="rate">${rate(x.week == null ? null : CWRates.aprOf(x.week))}</dd><dt>${recent[1]}</dt><dd>${rate(x.week)}</dd>${v.swap ? `<dt>${L("Fees to stake and unstake", "质押加赎回的费用")}</dt><dd>${L("about ", "约 ")}${CWRates.pct(CWRates.COST)}</dd><dt>${L("Rewards needed to cover them", "抵消费用所需时间")}</dt><dd>${back == null ? none : CWRates.months(back)}</dd>` : `<dt>${L("APY, past 30 days", "APY，过去 30 天")}</dt><dd>${rate(x.month)}</dd><dt>${L("In the vault, from all users", "金库总额（全部用户）")}</dt><dd>${x.total != null ? CWRates.big(x.total, v) : none}</dd><dt>${L("Free to withdraw now, for all users", "当前可取总额（全部用户）")}</dt><dd>${x.free != null && x.total ? `${CWRates.big(x.free, v)} (${pct(100 * Number(x.free) / Number(x.total))})` : none}</dd>`}`;
     if (v.swap) return;
     $("#e-back").innerHTML = b ? b.slice(0, 6).map(([n, y]) => `<dt>${esc(n)}</dt><dd>${pct(100 * y)}</dd>`).join("") + (b.length > 6 ? `<dt>${L(`${b.length - 6} more`, `其他 ${b.length - 6} 种`)}</dt><dd>${pct(100 * b.slice(6).reduce((n, [, y]) => n + y, 0))}</dd>` : "") : `<dt>${b === null ? L("Morpho did not answer. See the vault's page there.", "Morpho 未响应，请查看其网站上的金库页面。") : "…"}</dt><dd></dd>`;
     const w = $("#e-unwrap"); if (w) { w.hidden = !p?.wallet; w.disabled = S.busy; }
@@ -134,18 +138,45 @@
     L("Morpho's contracts were reviewed by several outside auditors. An audit lowers the risk of a bug and does not remove it.", "Morpho 的合约经过多家外部机构审计。审计可以降低漏洞风险，但不能消除。"),
   ].filter(Boolean);
   const list = (items) => `<ul class="risk">${items.map((t) => `<li>${t}</li>`).join("")}</ul>`, backLink = () => `<a class="back" href="#earn">← ${L("All options", "全部选项")}</a>`;
-  // wstETH is bought and sold on the swap page; staking rewards show up in its price.
+  const ABOUT = () => ({
+    "lido-wsteth": L("Lido spreads the ETH over many professional operators and keeps part of the rewards as its fee.", "Lido 将 ETH 分配给众多专业运营者，并保留部分奖励作为费用。"),
+    "coinbase-cbeth": L("Coinbase, a listed US exchange, stakes the ETH itself and keeps part of the rewards as its commission.", "美国上市交易所 Coinbase 自行质押这些 ETH，并保留部分奖励作为佣金。"),
+    "rocket-pool-reth": L("Rocket Pool lets independent operators run the staking computers. They put in ETH of their own, and keep part of the rewards.", "Rocket Pool 由独立运营者运行质押节点。运营者需投入自己的 ETH，并保留部分奖励。"),
+  });
+  const STAKE_RISK = (v) => [
+    L("The price of ETH can fall by more than the rewards.", "ETH 价格的跌幅可能超过奖励。"),
+    L(`${v.asset} can trade below the ETH it stands for, above all when many people sell at once. Unstaking here means selling it at the market price of that moment.`, `${v.asset} 的交易价可能低于其对应的 ETH，尤其在许多人同时卖出时。在此赎回即按当时的市场价卖出。`),
+    { "coinbase-cbeth": L("You depend on one company. If Coinbase fails or is ordered to stop, the token can lose value.", "你依赖于单一公司。如果 Coinbase 倒闭或被勒令停止，该代币可能贬值。"), "rocket-pool-reth": L("Little rETH is traded on Base, so a large amount can lose noticeably on the price. The review shows it before you sign.", "Base 上的 rETH 交易量较少，大额交易可能在价格上有明显损失。签名前的核对页会显示。") }[v.id],
+    L(`Computers that stake the ETH can be fined by the network, and ${v.by}'s contracts or the bridge to Base can have a bug.`, `质押 ETH 的节点可能被网络罚没，${v.by} 的合约或连接 Base 的跨链桥也可能存在漏洞。`),
+  ].filter(Boolean);
+  // Staking is the swap form with both tokens fixed: mainnet.js fills in the m-… fields, checks the quote and sends it.
   function drawStake(v) {
-    root.innerHTML = `${backLink()}<div class="bar"><h1 class="h2">${v.name}</h1></div>
+    if (S.chain !== v.chain && !S.busy) return R.use(v.chain);
+    const put = E.mode === "deposit", [from, to] = put ? ["ETH", v.asset] : [v.asset, "ETH"], other = S.chain !== v.chain || S.from !== from || S.to !== to, n = CWMainnet.chains[v.chain], t = n.tokens[v.asset], fee = CWMainnet.fee.bps / 100;
+    // A trade that is still open in the wallet keeps its tokens; this form waits for it.
+    if (other && !S.busy) { Object.assign(S, { from, to, text: "", linked: false }); R.reprice(); }
+    S.act = put ? { title: L("Check this stake", "核对质押"), go: L("Review stake", "核对质押"), ok: L("Stake real funds", "质押真实资金") } : { title: L("Check this unstake", "核对赎回"), go: L("Review unstake", "核对赎回") };
+    root.innerHTML = `${backLink()}<div class="bar"><h1 class="h2">${v.name}</h1><div class="ctl"><button class="btn" id="m-wallet" type="button">${S.me ? short(S.me) : L("Connect wallet", "连接钱包")}</button></div></div>
       <p class="note" style="margin:0 0 18px;max-width:none">${L("This uses real money, and you can lose it. The price of ETH moves every day.", "这会使用真实资金，你可能会亏损。ETH 的价格每天都在变动。")}</p>
-      <div class="cols"><section class="panel"><h2>${L("Hold staked ETH", "持有质押 ETH")}</h2><p>${L("wstETH stands for ETH that Lido has staked to help run Ethereum. Rewards are added to what each wstETH is worth in ETH, so you hold the same number of tokens and each one slowly stands for more ETH.", "wstETH 代表 Lido 质押用于运行以太坊的 ETH。奖励会计入每枚 wstETH 对应的 ETH 数量，因此你持有的代币数量不变，但每枚逐渐对应更多 ETH。")}</p>
-        <dl class="kv" id="e-facts"></dl><p class="small" style="margin-top:14px">${L("The rate is Lido's average over the past week, after Lido's own fee. It is in ETH, not in dollars, and is not a promise.", "该收益率为 Lido 过去一周的平均值，已扣除 Lido 自身费用。以 ETH 计，而非美元，且并非承诺。")}</p>
-        <p class="small" style="margin-top:10px">${L(`You buy it by swapping, and get out by swapping back. Each swap has Cropwell's ${CWMainnet.fee.bps / 100}% fee, so two swaps can cost more than a few weeks of rewards.`, `通过兑换买入，再通过换回退出。每次兑换收取 Cropwell 的 ${CWMainnet.fee.bps / 100}% 费用，因此两次兑换的成本可能超过数周的奖励。`)}</p>
-        <div class="acts"><button class="btn big" id="e-swap" type="button">${L("Go to swap", "前往兑换")}</button></div></section>
-      <aside><section class="panel"><h3>${L("How you can lose money", "可能亏损的情况")}</h3>${list([L("The price of ETH can fall by more than the rewards.", "ETH 价格的跌幅可能超过奖励。"), L("wstETH can trade below the ETH it stands for, above all when many people sell at once.", "wstETH 的交易价可能低于其对应的 ETH，尤其在许多人同时卖出时。"), L("Computers that stake the ETH can be fined by the network, and Lido's contracts or the bridge to Base can have a bug.", "质押 ETH 的节点可能被网络罚没，Lido 的合约或连接 Base 的跨链桥也可能存在漏洞。")])}</section>
-      <section class="panel"><h3>${L("Contract", "合约")}</h3><dl class="kv"><dt>wstETH</dt><dd><a href="${CWMainnet.chains[v.chain].scan}/token/${CWMainnet.chains[v.chain].tokens.wstETH.address}" target="_blank" rel="noreferrer">${short(CWMainnet.chains[v.chain].tokens.wstETH.address)}</a></dd></dl><p class="small" style="margin-top:14px">${L("Cropwell is not connected with Lido.", "Cropwell 与 Lido 没有关联。")}</p></section></aside></div>`;
-    $("#e-swap").onclick = () => { if (S.chain !== v.chain) R.use(v.chain); S.from = "ETH"; S.to = "wstETH"; S.text = ""; location.hash = "#mainnet"; };
-    facts(); stats();
+      <div class="cols"><section class="panel"><h2>${L("Stake ETH on Base", "在 Base 上质押 ETH")}</h2><p class="small">${ABOUT()[v.id]} ${L(`You get ${v.asset}. Rewards are added to what each one is worth in ETH, so the number of tokens stays the same.`, `你会得到 ${v.asset}。奖励计入每枚代币对应的 ETH 数量，因此代币数量不变。`)}</p>
+        <dl class="kv" id="e-facts"></dl>
+        <div class="seg"><span class="sr">${L("Action", "操作")}</span>${[["deposit", L("Stake", "质押")], ["withdraw", L("Unstake", "赎回")]].map(([k, x]) => `<button type="button" data-em="${k}" aria-pressed="${k === E.mode}">${x}</button>`).join("")}</div>
+        ${other && S.busy ? `<p class="note">${L("Another transaction is still open. Finish it in your wallet first.", "另一笔交易仍在进行，请先在钱包中完成。")}</p>` : S.ready === false ? `<p class="note">${L("Staking is not open right now, because the price service is closed.", "报价服务已关闭，目前无法质押。")}</p>` : `
+        <div class="f"><header><label for="m-amt">${put ? L("You stake", "质押") : L("You unstake", "赎回")}</label><span>${L("Balance", "余额")} <span id="m-bal">–</span></span></header><div><input id="m-amt" inputmode="decimal" autocomplete="off" placeholder="0.0" value="${esc(S.text)}"><button type="button" id="m-max">${L("Max", "最大")}</button><b>${from}</b></div></div>
+        <div class="f"><header><span>${L("You receive about", "约可收到")}</span></header><div><output id="m-got">–</output><b>${to}</b></div></div>
+        <dl class="kv" id="m-info"></dl><p class="hint" id="m-hint" role="status"></p><div class="acts"><button class="btn big" id="m-go" type="button"></button></div>`}
+        <p class="small" style="margin-top:14px">${L(`This is a swap on Base through 0x, at the market price. Cropwell's ${fee}% swap fee applies both ways. You can unstake at any time by swapping back, without a waiting period.`, `这是通过 0x 在 Base 上按市场价进行的兑换。质押和赎回时均收取 Cropwell 的 ${fee}% 兑换费。你可以随时换回，无需等待期。`)}</p></section>
+      <aside><section class="panel"><h3>${L("How you can lose money", "可能亏损的情况")}</h3>${list(STAKE_RISK(v))}</section>
+      <section class="panel"><h3>${L("Contract", "合约")}</h3><dl class="kv"><dt>${v.asset}</dt><dd><a href="${n.scan}/token/${t.address}" target="_blank" rel="noreferrer">${short(t.address)}</a></dd></dl><p class="small" style="margin-top:14px">${L(`Cropwell is not connected with ${v.by}. The rate comes from ${v.by}, which sees your internet address when this page asks for it.`, `Cropwell 与 ${v.by} 没有关联。收益率来自 ${v.by}，本页请求数据时对方会看到你的网络地址。`)}</p></section>
+      <section class="panel"><h3>${L("Transactions", "交易状态")}</h3><div id="m-log"></div></section></aside></div>`;
+    $("#m-wallet").onclick = R.choose;
+    root.querySelectorAll("[data-em]").forEach((b) => { b.onclick = () => { E.mode = b.dataset.em; S.note = ""; CW.drawEarn(); }; });
+    if ($("#m-go")) {
+      $("#m-amt").oninput = (e) => { S.text = e.target.value; R.reprice(); };
+      $("#m-max").onclick = () => { const m = R.spendable(); if (m == null) return; S.text = ethers.formatUnits(m, R.tok(from).dec); $("#m-amt").value = S.text; R.reprice(); };
+      $("#m-go").onclick = () => S.me ? R.review() : R.choose();
+    }
+    R.log(); R.paint(); facts(); stats();
   }
   CW.drawEarn = () => {
     const want = location.hash.split("/")[1] || null; if (want !== E.id) { Object.assign(E, { id: want, text: "", mode: "deposit", pos: null }); S.note = ""; seen = ""; }

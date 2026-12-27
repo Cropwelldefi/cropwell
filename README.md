@@ -16,8 +16,10 @@ Cropwell is a website in English and Chinese that leads to established DeFi prot
 |---|---|---|---|
 | Swap | 0x | Robinhood Chain, Base | [docs/swap.md](docs/swap.md) |
 | Bridge | 0x and Relay | 12 networks, and to Solana | [docs/bridge.md](docs/bridge.md) |
-| Earn | Morpho vaults | Robinhood Chain, Base | [docs/earn.md](docs/earn.md) |
+| Earn | Morpho vaults, and staked ETH through 0x | Robinhood Chain, Base | [docs/earn.md](docs/earn.md) |
 | Liquidity | Uniswap v3 | Robinhood Chain, Base | [docs/liquidity.md](docs/liquidity.md) |
+| Launch a token (not open yet) | Clanker v5 | Robinhood Chain, Base | [docs/launchpad.md](docs/launchpad.md) |
+| Futures (view only for now) | Hyperliquid | Hyperliquid | [docs/futures.md](docs/futures.md) |
 | AI assistant (MCP) | Quotes and links only, it cannot trade | Robinhood Chain, Base | [docs/ai-assistant.md](docs/ai-assistant.md) |
 | Token list and live data | Public market and blockchain data | Robinhood Chain, Base | [docs/data.md](docs/data.md) |
 
@@ -29,6 +31,8 @@ Cropwell is a website in English and Chinese that leads to established DeFi prot
 | Earn | Open. Deposits and withdrawals tested on local copies of both networks, not with real funds |
 | Bridge | Open. Real quotes checked for every network. Sending tested on local copies of Base, Robinhood Chain, Ethereum and BNB Chain. Arrival not tested with real funds |
 | Liquidity | Open. Adding, collecting and withdrawing tested on local copies of both networks, not with real funds |
+| Launching tokens | Not open yet. The form can be viewed and sends nothing. Tested on local copies of both networks, not with real funds |
+| Futures | Live prices and charts only. Trading is not open, and no order has been placed with real funds |
 | Independent audit | Not done |
 | CWELL token | Not launched. Planned on Pons (Robinhood Chain). The official address will appear on the site and in [`src/token.json`](src/token.json). Until then, any token called CWELL is not ours |
 | Cropwell's own contracts | For test networks only. Unaudited, not used by the site and never deployed to a mainnet. See [docs/contracts.md](docs/contracts.md) |
@@ -41,7 +45,7 @@ The project owner receives these fees. The site shows them before the user signs
 |---|---|---|
 | Swap | 0.25% | 0x's 0.15% on some pairs, pool fees, network cost |
 | Bridge | 0.5% | 0x's 0.15%, Relay's cost, network cost |
-| Earn | None | The vault's own fees |
+| Earn | None on vaults; staking ETH is a swap, 0.25% | The vault's own fees |
 | Liquidity | 1% of the trading fees collected through the site, nothing from the deposit | Uniswap's part of the pool fee, network cost |
 | CWELL trades on Pons, after launch | 0.70% | 0.30% to Pons |
 

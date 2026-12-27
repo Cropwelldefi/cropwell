@@ -2,6 +2,8 @@
 const { ethers } = require("ethers"), config = require("../site/js/mainnet-config.js"), V = require("../site/js/mainnet-verify.js"), T = require("../site/js/mainnet-token.js");
 const url = (process.env.SITE_URL || "https://cropwell-defi.netlify.app").replace(/\/$/, ""), taker = "0x1111111111111111111111111111111111111111", slip = 50;
 const TRADES = [[8453, "ETH", "USDC", "0.002"], [8453, "USDC", "ETH", "5"], [8453, "USDC", "USDT", "5"], [8453, "ETH", "cbBTC", "0.002"], [8453, "wstETH", "ETH", "0.002"], [4663, "ETH", "USDG", "0.002"], [4663, "USDG", "ETH", "5"]];
+// Staking tokens. A pull request is checked against the live site, which may not list them yet; scripts/try-stake.js covers that case.
+if (!process.env.LIVE_FEE) TRADES.push([8453, "ETH", "cbETH", "0.002"], [8453, "rETH", "ETH", "0.002"]);
 // Tokens a visitor could paste: read from the network by our own function, then quoted both ways like the listed ones.
 const PASTED = [[8453, "DEGEN", "0x4ed4e862860bed51a9570b96d89af5e1b0efefed", "100"], [4663, "FRONG", "0x6245e67affa44a23077f0ea7f981a8dc743a0c47", "1000"]];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase(), providers = {}, problems = [];

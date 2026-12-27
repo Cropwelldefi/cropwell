@@ -1,0 +1,312 @@
+{
+ "about": "Made with hyperliquid-python-sdk 0.24.1. The key is a public test value: 32 bytes of 01. Hashes and signatures (r, s, v) are in base64.",
+ "l1": [
+  {
+   "net": "Mainnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 0,
+      "b": true,
+      "p": "97000",
+      "s": "0.001",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Ioc"
+       }
+      },
+      "c": "0x1234567890abcdef1234567890abcdef"
+     }
+    ],
+    "grouping": "na"
+   },
+   "nonce": 1766793600000,
+   "expiresAfter": 1766793660000,
+   "hash": "yju2BnRtIOeGztU2rxYVHisvknan2JuHuo+2nDBIZwc=",
+   "signature": "XvJqssMCpOtI7aY3M54Azvblj7ThEP16DGRFKzYHtEwEbu0Alk2ufUHc0DrTPhkTHND2a2bLHcHE1lldffuL+hw="
+  },
+  {
+   "net": "Testnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 0,
+      "b": true,
+      "p": "97000",
+      "s": "0.001",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Ioc"
+       }
+      },
+      "c": "0x1234567890abcdef1234567890abcdef"
+     }
+    ],
+    "grouping": "na"
+   },
+   "nonce": 1766793600000,
+   "expiresAfter": 1766793660000,
+   "hash": "yju2BnRtIOeGztU2rxYVHisvknan2JuHuo+2nDBIZwc=",
+   "signature": "Q0xfbHop2pf/DpazrKC9AW3cH77YGMqz794SxuzjhOx/dyQ+oms6dJ6qM/nrOCdGfbtepp+gSL40IFAstccQ9Rs="
+  },
+  {
+   "net": "Mainnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 1,
+      "b": false,
+      "p": "3456.7",
+      "s": "1.25",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Gtc"
+       }
+      }
+     }
+    ],
+    "grouping": "na",
+    "builder": {
+     "b": "0x66af252533137b17621153fab4761d419019abb2",
+     "f": 50
+    }
+   },
+   "nonce": 1766793600001,
+   "expiresAfter": null,
+   "hash": "J88Yq6PWGsGdxWhGLZsQk3bTFBwC/C5P2bWR0Iv5g4A=",
+   "signature": "gdh9T1iLlWQcx7Ev8Iv5qUZ8c91Odqq54J5Wg42SnvN3WDK+suIK+Fv9NPQRS6eRNj4y5o1Q8n7w/C4KtU40Ths="
+  },
+  {
+   "net": "Testnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 1,
+      "b": false,
+      "p": "3456.7",
+      "s": "1.25",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Gtc"
+       }
+      }
+     }
+    ],
+    "grouping": "na",
+    "builder": {
+     "b": "0x66af252533137b17621153fab4761d419019abb2",
+     "f": 50
+    }
+   },
+   "nonce": 1766793600001,
+   "expiresAfter": null,
+   "hash": "J88Yq6PWGsGdxWhGLZsQk3bTFBwC/C5P2bWR0Iv5g4A=",
+   "signature": "oHAGv1CGj3AuaThpJDDwPPd/giDNCMcleWSlpVP2Mj8QKtCId/QvqSyqnEgIQRbRU9tJvLPpq4cDRnQYHw9Bahw="
+  },
+  {
+   "net": "Mainnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 200,
+      "b": true,
+      "p": "0.012345",
+      "s": "100000",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Alo"
+       }
+      }
+     },
+     {
+      "a": 200,
+      "b": false,
+      "p": "0.0135",
+      "s": "100000",
+      "r": true,
+      "t": {
+       "trigger": {
+        "isMarket": true,
+        "triggerPx": "0.015",
+        "tpsl": "tp"
+       }
+      }
+     },
+     {
+      "a": 200,
+      "b": false,
+      "p": "0.009",
+      "s": "100000",
+      "r": true,
+      "t": {
+       "trigger": {
+        "isMarket": true,
+        "triggerPx": "0.01",
+        "tpsl": "sl"
+       }
+      }
+     }
+    ],
+    "grouping": "normalTpsl"
+   },
+   "nonce": 1766793600002,
+   "expiresAfter": 1766793660002,
+   "hash": "s6/36RnSHbSXZSEHiJIEDDOWFO+OJnKS9xr/+G8r3Ns=",
+   "signature": "QYfg8WQs2uIuFJXDeHtE/GUvwYoDMKG3BK7/fFF0Sb0r5C54IOj00e+4mk6OVSmazgmQXz9orLbHX9qPyNs7pxs="
+  },
+  {
+   "net": "Testnet",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 200,
+      "b": true,
+      "p": "0.012345",
+      "s": "100000",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Alo"
+       }
+      }
+     },
+     {
+      "a": 200,
+      "b": false,
+      "p": "0.0135",
+      "s": "100000",
+      "r": true,
+      "t": {
+       "trigger": {
+        "isMarket": true,
+        "triggerPx": "0.015",
+        "tpsl": "tp"
+       }
+      }
+     },
+     {
+      "a": 200,
+      "b": false,
+      "p": "0.009",
+      "s": "100000",
+      "r": true,
+      "t": {
+       "trigger": {
+        "isMarket": true,
+        "triggerPx": "0.01",
+        "tpsl": "sl"
+       }
+      }
+     }
+    ],
+    "grouping": "normalTpsl"
+   },
+   "nonce": 1766793600002,
+   "expiresAfter": 1766793660002,
+   "hash": "s6/36RnSHbSXZSEHiJIEDDOWFO+OJnKS9xr/+G8r3Ns=",
+   "signature": "A9/wCS+Yv27q0EOVB1L7tOnjyXw15Qv6hXrAo8IwhCxe9mzJB969QOY9sCL9S3N6/X+fhODwCJlyAds7uhWGhRw="
+  },
+  {
+   "net": "Mainnet",
+   "action": {
+    "type": "cancel",
+    "cancels": [
+     {
+      "a": 70000,
+      "o": 77738308123
+     }
+    ]
+   },
+   "nonce": 1766793600003,
+   "expiresAfter": null,
+   "hash": "XPaLlflzMy7tmKsKTSZh0WhIGW7XgPhTcdqID156Kr4=",
+   "signature": "9gcuAVBAUAWVui9yMfG9e5ChUM9+VkKgDU5p7lhXAVNt2A+WMPNLD5YfbxcIud+QMJQPdznzeTS5r29Mv2L3URs="
+  },
+  {
+   "net": "Testnet",
+   "action": {
+    "type": "cancel",
+    "cancels": [
+     {
+      "a": 70000,
+      "o": 77738308123
+     }
+    ]
+   },
+   "nonce": 1766793600003,
+   "expiresAfter": null,
+   "hash": "XPaLlflzMy7tmKsKTSZh0WhIGW7XgPhTcdqID156Kr4=",
+   "signature": "1NKPEg48bW7sDRmPN78oEyKDArf3fykxp1VtEmCGYkIfCEEJP3m6kGXWsKHwfbCMRskNjyZkYgiMaFgPpAZ4+Rw="
+  },
+  {
+   "net": "Mainnet",
+   "action": {
+    "type": "updateLeverage",
+    "asset": 130,
+    "isCross": false,
+    "leverage": 3
+   },
+   "nonce": 1766793600004,
+   "expiresAfter": 1766793660004,
+   "hash": "8eTxC0bTMoPjVgtuZtdHNvRBffwtD54lzSiXITMNk6Q=",
+   "signature": "4exD3ppbDzXJeOf4RvQxt2PBthwaD7vrp8vMuDgy7DU3b0NOmBwngSEuAPK5BMjNHCndrPRhX+oDpqEEro0FSBw="
+  },
+  {
+   "net": "Testnet",
+   "action": {
+    "type": "updateLeverage",
+    "asset": 130,
+    "isCross": false,
+    "leverage": 3
+   },
+   "nonce": 1766793600004,
+   "expiresAfter": 1766793660004,
+   "hash": "8eTxC0bTMoPjVgtuZtdHNvRBffwtD54lzSiXITMNk6Q=",
+   "signature": "wWL2M6ajrGB+g4Tf2379BPqlwTL42ttPGgk+aKBsR+Rpe4XkjfjjJZhZjZ6pPYnGRHN178IqN9yLD4+/BJUGORs="
+  }
+ ],
+ "fee": {
+  "action": {
+   "type": "approveBuilderFee",
+   "maxFeeRate": "0.05%",
+   "builder": "0x66af252533137b17621153fab4761d419019abb2",
+   "nonce": 1766793600000,
+   "signatureChainId": "0x66eee",
+   "hyperliquidChain": "Mainnet"
+  },
+  "signature": "H+SkUuXtTL5Xb9gq9NNXPbPxfLDlcEkwjg75lVDMLTFVnw7Sza0TX2HNLwn94dWK9lsSR5GXJ+MDQipfbhj4HBs="
+ },
+ "key": {
+  "action": {
+   "type": "approveAgent",
+   "agentAddress": "0x1111111111111111111111111111111111111111",
+   "agentName": "cropwell valid_until 1767398400000",
+   "nonce": 1766793600000,
+   "signatureChainId": "0x66eee",
+   "hyperliquidChain": "Mainnet"
+  },
+  "signature": "BsJwWwBDxZymyStfX12AbRVXMjhUck8ywUCrGY+7ts8G/WHSTvxTFPZfKFSma1ZYV1jbbgE2Sx+jfqv/zdqishw="
+ },
+ "withdraw": {
+  "action": {
+   "destination": "0x66af252533137b17621153fab4761d419019abb2",
+   "amount": "14.98",
+   "time": 1766793600000,
+   "type": "withdraw3",
+   "signatureChainId": "0x66eee",
+   "hyperliquidChain": "Mainnet"
+  },
+  "signature": "GlRULC2hIF6s0gyKzSMgTXFGLKtBayjDBzIeJNoOWCoq4ihlCxuKF5JpIhfMMhGxZGm2wzWxEwid1MZc91KmZBw="
+ }
+}

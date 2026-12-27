@@ -56,8 +56,41 @@
     // Liquidity page: the project's share of the trading fees a user collects, in hundredths of a percent.
     // It goes to fee.recipient above and is never taken from the deposit.
     lpFeeBps: 100,
+    // Futures page: orders go straight from the user's wallet to Hyperliquid's exchange. Cropwell has no contract there and holds nothing.
+    perps: {
+      // The one switch for futures. While it is false the page shows prices only: it makes no key, asks for no signature and sends no action.
+      // Set it to true only after the owner's test with real funds and their yes.
+      open: false,
+      // Source: hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api
+      http: "https://api.hyperliquid.xyz", ws: "wss://api.hyperliquid.xyz/ws", app: "https://app.hyperliquid.xyz",
+      // Wallets refuse to sign Hyperliquid's orders directly, so the page makes a key that can only trade, kept in the visitor's own browser.
+      // The visitor's wallet must approve it. Allowed by the owner on 27 December 2026 with this limit on its life.
+      keyDays: 7, keyName: "cropwell",
+      // The project's fee on each order, in tenths of a basis point (50 = 0.05%, Hyperliquid's limit is 100). Chosen by the owner on 27 December 2026.
+      // It goes to fee.recipient. Hyperliquid refuses such orders unless that address holds minBuilderUsd in its futures account, so the page
+      // checks this first and charges no Cropwell fee while it does not.
+      feeTenthBps: 50, minBuilderUsd: 100,
+      // Hyperliquid pays withdrawals out on Arbitrum One, to the address that signs, and keeps this many dollars (exchange endpoint, "withdraw3").
+      withdrawFee: 1, withdrawMin: 2,
+      // A market order may fill at most this far from the middle price.
+      slippagePct: 1,
+      // No new positions from here. Hyperliquid's terms exclude the US, Ontario and sanctioned places; the UK bans crypto derivatives for
+      // retail clients (FCA, COBS 22.6); this site is not directed at mainland China. A dash names a part of a country (ISO 3166-2).
+      blocked: ["US", "PR", "GU", "VI", "AS", "MP", "UM", "CA-ON", "CU", "IR", "KP", "SY", "UA-43", "UA-40", "UA-14", "UA-09", "GB", "CN"],
+    },
     // Uniswap v3's own contracts and pools, one side always ETH. "lp" addresses: developers.uniswap.org/docs/protocols/v3/deployments.
     // Pool addresses come from that factory's getPool. scripts/check-pools.js reads all of them on-chain.
+    // Launch page: other people's tokens, made by Clanker v5's contracts. "open" lists the networks where the form is shown. Empty hides it.
+    // "send" is the one switch for real launches: unless it is true, the page sends nothing, whichever wallet is connected.
+    // Turning it on needs the owner's yes and "report", an address people can write to.
+    launch: {
+      send: false, open: ["8453", "4663"], report: "", blockedCountries: ["GB", "CN", "CU", "IR", "KP"],
+      // Parts of each trade in Clanker's units, where 100% is 100000000. fee.recipient above gets 1%. The creator picks their own part, 0.5% to 3.5%.
+      // Clanker adds 0.5%, so traders pay 2% to 5% on each buy and sell.
+      projectRate: 1000000, creatorRate: { min: 500000, max: 3500000, step: 500000 },
+      // Reported tokens whose page is hidden here, as "8453:0x...". They stay on the network.
+      hidden: [],
+    },
     // "lp.tokens": meme and other tokens that only the Liquidity page lists, in alphabetical order. The rule, the same for all: on 27 December 2026
     // the pool held at least 50 ETH, the token was worth at least $3 million over all networks and traded at least $10,000 a day (DEX Screener), a deposit and a full
     // withdrawal worked on a copy of the network, and the name does not pose as a company. Being listed is not a recommendation. Changing the list needs the owner's yes.
@@ -95,6 +128,8 @@
           TENDIES: { address: "0x45242320DBB855EeA8Fd36804C6487E10E97FCF9", dec: 18, name: "TENDIES (TendiesRH)" },
           VIRTUAL: { address: "0xc6911796042b15d7Fa4F6CDe69e245DdCd3d9c31", dec: 18, name: "Virtuals Protocol" },
         } },
+        // "launch" addresses: docs.clanker.world/references/deployed-contracts and clanker-sdk 5.1.1. The page compares them with the factory's own answers.
+        launch: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x565189a6780D1a50FC1792F64db8e4881119AaCC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287" },
       },
       8453: {
         name: "Base", rpc: "https://mainnet.base.org", scan: "https://basescan.org",
@@ -110,9 +145,18 @@
           EURC: { address: "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", dec: 6, name: "Euro Coin, issued by Circle" },
           // docs.lido.fi/deployed-contracts
           wstETH: { address: "0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452", dec: 18, name: "Lido Wrapped Staked Ether" },
+          // docs.rocketpool.net (Base) and Optimism's token list, which also has cbETH. Both came over Base's own bridge.
+          cbETH: { address: "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22", dec: 18, name: "Coinbase Wrapped Staked ETH" },
+          rETH: { address: "0xB6fe221Fe9EeF5aBa221c348bA20A1Bf5e73624c", dec: 18, name: "Rocket Pool ETH" },
           // docs.base.org/specifications/base-protocol/execution/predeploys
           WETH: { address: "0x4200000000000000000000000000000000000006", dec: 18, name: "Wrapped Ether" },
         },
+        // Staked ETH on the Earn page. Staking here means swapping ETH for one of these tokens, and unstaking means swapping back.
+        stake: [
+          { id: "lido-wsteth", asset: "wstETH", name: "Lido wstETH", by: "Lido" },
+          { id: "coinbase-cbeth", asset: "cbETH", name: "Coinbase cbETH", by: "Coinbase" },
+          { id: "rocket-pool-reth", asset: "rETH", name: "Rocket Pool rETH", by: "Rocket Pool" },
+        ],
         // Factory: labelled "Morpho: Vault V2 Factory" on basescan.org, also given by api.morpho.org.
         vault: { address: "0xbeef0e0834849aCC03f0089F01f4F1Eeb06873C9", factory: "0x4501125508079A99ebBebCE205DeC9593C2b5857", asset: "USDC", name: "Steakhouse Prime USDC", id: "steakhouse-prime-usdc", by: "Steakhouse Financial", kinds: ["major"] },
         more: [
@@ -153,6 +197,7 @@
           UNI: { address: "0xc3De830EA07524a0761646a6a4e4be0e114a3C83", dec: 18, name: "Uniswap" },
           VVV: { address: "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf", dec: 18, name: "Venice Token" },
         } },
+        launch: { factory: "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0", hook: "0x5E320eA6278107968C119942E57d876c5F922AcC", escrow: "0x5dd237d1f716C65426CCd2FAe82B95109825FA61", tokenDeployer: "0xc25FfE6374EdcCb5bFCcA3b9684046a426AbCE6A" },
       },
     },
     // ETH and WETH are the same asset; turning one into the other is not a swap.
@@ -160,6 +205,7 @@
   };
   // Every vault with its network. The rest of the code sees one chosen vault as chain.vault.
   config.vaults = Object.entries(config.chains).flatMap(([chain, c]) => [c.vault, ...c.more || []].map((v) => ({ factory: c.vault.factory, ...v, chain })));
+  config.stakes = Object.entries(config.chains).flatMap(([chain, c]) => (c.stake || []).map((s) => ({ ...s, chain, kinds: ["staking"], swap: true })));
   config.withVault = (v) => ({ ...config.chains[v.chain], vault: v });
   if (typeof module === "object") module.exports = config; else root.CWMainnet = config;
 })(globalThis);

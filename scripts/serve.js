@@ -10,6 +10,10 @@ http.createServer(async (q, r) => {
     const a = await (await import("../netlify/functions/swap.mjs")).default(new Request("http://127.0.0.1" + q.url, { method: q.method }));
     return r.writeHead(a.status, Object.fromEntries(a.headers)).end(await a.text());
   }
+  if (q.url === "/api/launch") {
+    const a = await (await import("../netlify/functions/launch.mjs")).default(null, { geo: { country: { code: process.env.COUNTRY } } });
+    return r.writeHead(a.status, Object.fromEntries(a.headers)).end(await a.text());
+  }
   if (q.url === "/api/stats") {
     const a = await (await import("../netlify/functions/stats.mjs")).default(new Request("http://127.0.0.1" + q.url));
     return r.writeHead(a.status, { "content-type": a.headers.get("content-type") }).end(await a.text());
