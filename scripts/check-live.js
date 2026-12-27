@@ -1,5 +1,6 @@
 // Checks the site as a visitor sees it: reachable, on the latest release, working in both languages.
-// SITE_URL: address to check. WAIT_MINUTES: how long to wait for a new release. VERSION=report: only print the version.
+// SITE_URL: address to check. WAIT_MINUTES: how long to wait for a new release. VERSION=report: only print the version, and skip what an older release may not have.
+// COMMIT: the release that must be online. VERSION=any: accept whichever release is online. With neither, it must match this checkout.
 const { execFileSync } = require("child_process"), path = require("path"), { chromium } = require("playwright");
 const url = (process.env.SITE_URL || "https://cropwell-defi.netlify.app").replace(/\/$/, ""), root = path.join(__dirname, "..");
 const PARTS = ["src", "site", "netlify", "protocol", "scripts", "test", "package.json", "package-lock.json", "netlify.toml"];   // same list as `ignore` in netlify.toml
@@ -26,8 +27,8 @@ const same = (commit) => { try { execFileSync("git", ["diff", "--quiet", commit,
     const until = Date.now() + Number(process.env.WAIT_MINUTES || 0) * 60000;
     for (;;) {
       const r = await get("/data/version.json"), commit = r.ok ? (await r.json().catch(() => ({}))).commit : null;
-      if (process.env.VERSION === "report") return commit || "no version file yet";
-      if (commit && same(commit)) return commit;
+      if (process.env.VERSION === "report" || (process.env.VERSION === "any" && commit)) return commit || "no version file yet";
+      if (commit && (process.env.COMMIT ? commit === process.env.COMMIT : same(commit))) return commit;
       need(Date.now() < until, commit ? `online: ${commit}, which is not the latest` : "no version file online");
       await sleep(20);
     }

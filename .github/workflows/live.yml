@@ -1,0 +1,59 @@
+name: Live site
+
+# Checks the public site as a visitor sees it, with real quotes and mainnet data. Nothing is signed or sent, and no secret is needed.
+on:
+  schedule:
+    - cron: "43 1,7,13,19 * * *"
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Release that must be online. Empty accepts whichever release is online.
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+env:
+  SITE_URL: https://cropwell-defi.netlify.app
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1.63.0 ethers@6.18.0 && npx playwright install --with-deps --only-shell chromium
+      - run: node scripts/check-live.js
+        env:
+          COMMIT: ${{ inputs.commit }}
+          VERSION: ${{ inputs.commit && 'require' || 'any' }}
+          WAIT_MINUTES: ${{ inputs.commit && '15' || '0' }}
+      - name: Real quotes for mainnet swaps, nothing is signed
+        if: always()
+        run: node scripts/check-swap.js
+      - name: Yield vaults on mainnet, read only
+        if: always()
+        run: node scripts/check-earn.js
+      - name: Real quotes for the bridge, nothing is signed
+        if: always()
+        run: node scripts/check-bridge.js
+      - name: Liquidity pools on mainnet, read only
+        if: always()
+        run: node scripts/check-pools.js
+      - name: Futures data, nothing is traded
+        if: always() && hashFiles('scripts/check-futures.js') != ''
+        run: node scripts/check-futures.js
+      - name: Numbers on the live data page, read only
+        if: always()
+        run: node scripts/check-stats.js
+        env:
+          WAIT_MINUTES: "8"

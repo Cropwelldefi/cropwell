@@ -1,0 +1,102 @@
+name: Copies of mainnet
+
+# Tries the pages against local copies of the real networks: no real funds, no keys, no secrets.
+# Quotes come from the live site, or from a preview when its number and commit are given.
+on:
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview number. Empty uses the live site.
+        default: ""
+      commit:
+        description: Commit the preview must show before the tests start.
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: networks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SITE_URL: ${{ inputs.preview && format('https://deploy-preview-{0}--cropwell-defi.netlify.app', inputs.preview) || 'https://cropwell-defi.netlify.app' }}
+  WAIT_COMMIT: ${{ inputs.commit }}
+
+jobs:
+  read:
+    name: Quotes and data
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts ethers@6.18.0
+      - run: node scripts/check-bridge.js
+      - if: always()
+        run: node scripts/check-swap.js
+      - if: always()
+        run: node scripts/check-earn.js
+      - if: always()
+        run: node scripts/check-pools.js
+      - if: always()
+        run: node scripts/check-stats.js
+  try:
+    name: ${{ matrix.run }} ${{ matrix.owner && '(owner)' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { run: try-bridge.js 8453, lang: en }
+          - { run: try-bridge.js 4663, lang: zh }
+          - { run: try-bridge.js 1, lang: en }
+          - { run: try-bridge.js 56, lang: zh }
+          - { run: try-earn.js 8453 }
+          - { run: try-earn.js 4663 }
+          - { run: try-pool.js 8453 }
+          - { run: try-pool.js 4663 }
+          - { run: try-stake.js lido-wsteth }
+          - { run: try-stake.js coinbase-cbeth }
+          - { run: try-stake.js rocket-pool-reth }
+          - { run: try-launch.js 8453 }
+          - { run: try-launch.js 4663 }
+          - { run: try-launch.js 8453, owner: "yes" }
+          - { run: try-launch.js 4663, owner: "yes" }
+          - { run: check-launched.js 8453 }
+          - { run: check-launched.js 4663 }
+          - { run: try-futures.js }
+          - { run: check-futures.js }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Is this test in this version?
+        id: has
+        env:
+          RUN: ${{ matrix.run }}
+        run: if [ -f "scripts/${RUN%% *}" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Not in this version, so nothing was tested here."; fi
+      - uses: actions/setup-node@v7
+        if: steps.has.outputs.yes
+        with:
+          node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+        if: steps.has.outputs.yes
+      - if: steps.has.outputs.yes
+        run: npm run setup && npm run build
+      - if: steps.has.outputs.yes
+        run: npm install --no-save --ignore-scripts playwright@1.63.0 ethers@6.18.0 && npx playwright install --with-deps --only-shell chromium
+      - if: steps.has.outputs.yes
+        run: node scripts/check-bridge.js --wait
+      - if: steps.has.outputs.yes
+        run: node scripts/${{ matrix.run }}
+        env:
+          SHOTS: ${{ runner.temp }}
+          SHOT_LANG: ${{ matrix.lang }}
+          OWNER: ${{ matrix.owner }}
+          PAGE: "yes"
