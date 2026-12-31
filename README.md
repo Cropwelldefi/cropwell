@@ -63,7 +63,7 @@ Each page in `docs/` also says what the site cannot check.
 
 ## Risks
 
-- The code can have bugs. Most of it was written by an AI assistant (Claude) for the project owner, and no independent expert has reviewed it. Passing tests does not make it safe.
+- The code can have bugs, and no independent expert has reviewed it. Passing tests does not make it safe.
 - Swaps are final, a bridge transfer can fail or arrive late, and lending can lose money.
 - The site depends on 0x, Relay, Morpho, Uniswap and the networks it runs on. Any of them can fail.
 - Crypto tokens can lose all their value. Nothing here promises a return.
