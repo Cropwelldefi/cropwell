@@ -17,15 +17,16 @@ contract TestSwapper {
     IManager immutable manager;
     constructor(address m) { manager = IManager(m); }
     receive() external payable {}
-    /// Swaps an exact amount held by this contract. currency0 is always ETH.
-    function go(Key calldata key, bool buy, uint256 amount) external { manager.unlock(abi.encode(key, buy, amount)); }
+    /// Swaps an exact amount held by this contract. The zero address stands for the network's own coin.
+    function go(Key calldata key, bool zeroForOne, uint256 amount) external { manager.unlock(abi.encode(key, zeroForOne, amount)); }
+    function pay(address c, uint256 a) private { if (c == address(0)) manager.settle{value: a}(); else { manager.sync(c); IToken(c).transfer(address(manager), a); manager.settle(); } }
     function unlockCallback(bytes calldata data) external returns (bytes memory) {
-        (Key memory key, bool buy, uint256 amount) = abi.decode(data, (Key, bool, uint256));
-        int256 d = manager.swap(key, Swap(buy, -int256(amount), buy ? 4295128740 : 1461446703485210103287273052203988822378723970341), "");
+        (Key memory key, bool zeroForOne, uint256 amount) = abi.decode(data, (Key, bool, uint256));
+        int256 d = manager.swap(key, Swap(zeroForOne, -int256(amount), zeroForOne ? 4295128740 : 1461446703485210103287273052203988822378723970341), "");
         int128 d0 = int128(d >> 128); int128 d1 = int128(d);
-        if (d0 < 0) manager.settle{value: uint128(-d0)}();
-        if (d1 < 0) { manager.sync(key.currency1); IToken(key.currency1).transfer(address(manager), uint128(-d1)); manager.settle(); }
-        if (d0 > 0) manager.take(address(0), address(this), uint128(d0));
+        if (d0 < 0) pay(key.currency0, uint128(-d0));
+        if (d1 < 0) pay(key.currency1, uint128(-d1));
+        if (d0 > 0) manager.take(key.currency0, address(this), uint128(d0));
         if (d1 > 0) manager.take(key.currency1, address(this), uint128(d1));
         return "";
     }

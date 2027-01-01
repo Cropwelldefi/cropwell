@@ -11,6 +11,9 @@ on:
       commit:
         description: Commit the preview must show before the tests start.
         default: ""
+      only:
+        description: Run only the tests whose name has this text, for example try-launch. Empty runs all.
+        default: ""
 
 permissions:
   contents: read
@@ -26,6 +29,7 @@ env:
 jobs:
   read:
     name: Quotes and data
+    if: ${{ !inputs.only }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -66,6 +70,12 @@ jobs:
           - { run: try-stake.js rocket-pool-reth }
           - { run: try-launch.js 8453 }
           - { run: try-launch.js 4663 }
+          - { run: try-launch.js 56 }
+          - { run: try-launch.js 57073 }
+          - { run: try-launch.js 143 }
+          - { run: try-launch.js 196 }
+          - { run: try-launch.js 5042 }
+          - { run: try-launchlab.js }
           - { run: try-launch.js 8453, owner: "yes" }
           - { run: try-launch.js 4663, owner: "yes" }
           - { run: check-launched.js 8453 }
@@ -80,13 +90,33 @@ jobs:
         id: has
         env:
           RUN: ${{ matrix.run }}
-        run: if [ -f "scripts/${RUN%% *}" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Not in this version, so nothing was tested here."; fi
+          ONLY: ${{ inputs.only }}
+        run: if [[ "$RUN" != *"$ONLY"* ]]; then echo "::notice::Left out of this run."; elif [ -f "scripts/${RUN%% *}" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Not in this version, so nothing was tested here."; fi
       - uses: actions/setup-node@v7
         if: steps.has.outputs.yes
         with:
           node-version: 22
       - uses: foundry-rs/foundry-toolchain@v1
         if: steps.has.outputs.yes
+      # Arc's own build of anvil, by Circle. Its build record is checked before it runs.
+      - if: steps.has.outputs.yes && matrix.run == 'try-launch.js 5042'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/arc" && cd "$RUNNER_TEMP/arc" && file=arc-foundry-v0.8.0-4-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSLO "https://github.com/circlefin/arc-foundry/releases/download/v0.8.0-4/$file"
+          gh attestation verify "$file" --repo circlefin/arc-foundry
+          sha256sum "$file"
+          tar -xzf "$file"
+          ./anvil --version
+          echo "ANVIL=$PWD/anvil" >> "$GITHUB_ENV"
+      # Solana's own test validator, by Anza, with copies of the real programs.
+      - if: steps.has.outputs.yes && matrix.run == 'try-launchlab.js'
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/sol" @solana/web3.js@1.99.0
+          echo "NODE_PATH=$RUNNER_TEMP/sol/node_modules" >> "$GITHUB_ENV"
       - if: steps.has.outputs.yes
         run: npm run setup && npm run build
       - if: steps.has.outputs.yes

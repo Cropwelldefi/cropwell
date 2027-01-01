@@ -88,7 +88,7 @@
   dispatchEvent(new Event("eip6963:requestProvider"));
   const drop = () => { S.wallet = S.me = S.signer = null; S.bal = {}; };
 
-  // The bridge page also uses networks that the other pages do not have. S.over is then that network, with its id and coin.
+  // The bridge and launch pages also use networks that the other pages do not have. S.over is then that network, with its id and coin.
   const netId = () => S.over ? S.over.id : S.chain;
   async function attach() {
     const id = Number(netId()), n = S.over || chain(), coin = S.over?.coin || "ETH", w = S.wallet.provider, hex = "0x" + id.toString(16), at = async () => Number(await w.request({ method: "eth_chainId" }));
@@ -134,7 +134,7 @@
     box.querySelectorAll("[data-w]").forEach((b) => { b.onclick = () => { box.close(); connect(list[b.dataset.w]); }; }); box.querySelector("[data-x]").onclick = () => box.close(); box.showModal();
   }
 
-  // Sets the bridge's sending network, or, with null, goes back to the network of the other pages.
+  // Sets the network of the bridge or launch page, or, with null, goes back to the network of the other pages.
   function over(net) {
     const same = Number(net ? net.id : S.chain) === Number(netId()); S.over = net; if (same) return;
     S.bal = {}; S.me = S.signer = null; if (!net) S.wallet = null; else if (S.wallet) connect(S.wallet);
@@ -237,7 +237,7 @@
   /* ---------- screen ---------- */
   function log() {
     const el = $("#m-log"); if (!el) return;
-    el.innerHTML = S.log.length ? `<ul class="log" aria-live="polite">${S.log.map((x) => `<li><b>${esc(x.label)}</b><span class="${x.state}">${esc(x.text)}</span>${x.hash ? ` · <a href="${C.bridge.nets[x.chain].scan}/tx/${esc(x.hash)}" target="_blank" rel="noreferrer">${L("View", "查看")}</a>` : ""}</li>`).join("")}</ul>` : `<p>${L("Nothing sent yet.", "尚未发送交易。")}</p>`;
+    el.innerHTML = S.log.length ? `<ul class="log" aria-live="polite">${S.log.map((x) => `<li><b>${esc(x.label)}</b><span class="${x.state}">${esc(x.text)}</span>${x.hash ? ` · <a href="${(C.bridge.nets[x.chain] || C.launchNet(x.chain)).scan}/tx/${esc(x.hash)}" target="_blank" rel="noreferrer">${L("View", "查看")}</a>` : ""}</li>`).join("")}</ul>` : `<p>${L("Nothing sent yet.", "尚未发送交易。")}</p>`;
   }
   function paint() {
     if (!$("#m-go")) return;
@@ -252,7 +252,7 @@
   function draw() {
     if (root.hidden) return;
     S.act = null;   // The Earn page's staking form sets its own words here.
-    if (S.over && location.hash !== "#bridge" && !S.busy) over(null);
+    if (S.over && location.hash !== "#bridge" && !location.hash.startsWith("#launch") && !S.busy) over(null);
     if (/^#earn(\/|$)/.test(location.hash)) return CW.drawEarn();
     if (location.hash === "#bridge") return CW.drawBridge();
     if (location.hash === "#pool") return CW.drawPool();

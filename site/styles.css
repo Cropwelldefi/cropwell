@@ -140,3 +140,4 @@ body{--dock:calc(64px + env(safe-area-inset-bottom))}.top .menu,.top .open{displ
 .say>p{font-size:17px}.risks dl{grid-template-columns:minmax(0,1fr);gap:20px}
 .txs li{grid-template-columns:minmax(0,1fr) auto}.txs b,.txs .when{grid-column:1/-1}
 .f>div select{max-width:42%;text-overflow:ellipsis}.f>div #p-pool{max-width:none}.ctl{width:100%;flex-wrap:nowrap}.ctl>*{flex:1 1 0}.ctl .btn{padding-inline:10px}.kv dd{max-width:190px}}
+.step h2{display:flex;gap:12px;align-items:center}.step h2>span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--act);color:var(--onact);font-size:16px;font-weight:700}.step h3{font-size:16px;margin-top:18px}.step .seg{margin-top:8px}.shares .f input.pc{flex:0 0 58px;min-width:0;text-align:right;border-left:1px solid var(--line)}.shares .f input:not(.pc){font-size:15px;font-weight:500}.shares .btn{margin-top:12px}

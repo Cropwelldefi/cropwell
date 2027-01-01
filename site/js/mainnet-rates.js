@@ -1,4 +1,4 @@
-/* global CWMainnet */
+/* global ethers, CWMainnet, CWVault */
 // The Earn page's list: every option side by side, with yearly rates (APY and APR), deposits and what can be taken out now.
 // Vaults (lending) and staking are two sections. All figures come from Morpho and the staking firms themselves when the page opens. None are kept here.
 (function (root) {
@@ -23,7 +23,15 @@
   };
   // What going in and out costs in fees, as a share: the project's fee and 0x's 0.15%, both twice. And how many months of rewards that is.
   const roundTrip = (feeBps) => 2 * (feeBps + 15) / 10000, monthsBack = (cost, apy) => apy > 0 ? 12 * cost / aprOf(apy) : null;
-  const api = { aprOf, apyOfDaily, KINDS, rank, matches, order, STAKING, roundTrip, monthsBack };
+  // The collateral tokens in Morpho's answer about a vault's limits, with the money lent against each, added up over its markets: [address, amount].
+  function collateral({ ethers, answer }) {
+    const abi = ethers.AbiCoder.defaultAbiCoder(), sum = new Map();
+    for (const c of answer.data.allocations.flatMap((a) => a.caps)) if (c.cap_type === "market_v1" && Number(c.allocated_assets) > 0) {
+      const token = abi.decode(["string", "address", "tuple(address,address,address,address,uint256)"], c.cap_data)[2][1]; if (token !== ethers.ZeroAddress) sum.set(token, (sum.get(token) || 0) + Number(c.allocated_assets));
+    }
+    return [...sum];
+  }
+  const api = { collateral, aprOf, apyOfDaily, KINDS, rank, matches, order, STAKING, roundTrip, monthsBack };
   if (typeof module === "object") { module.exports = api; return; }
 
   const CW = root.CW, { L } = CW, C = CWMainnet, $ = (s) => document.querySelector(s), stats = {}, F = { token: "all", net: "all", kind: "all", by: "safe" };
@@ -57,12 +65,21 @@
     }
     x.done = true; if (x.week == null) x.at = 0;
   }
-  // Which assets stand behind a vault's loans right now: [name, share], largest first. Null when Morpho does not answer.
+  const nodes = {}, node = (id) => nodes[id] ||= new ethers.JsonRpcProvider(C.chains[id].rpc, Number(id), { staticNetwork: true });
+  // How much more each vault can take now, read from the network. Unknown stays undefined, and then nothing is said about it.
+  const asked = {};
+  function limits(id, fresh) {
+    if (!fresh && asked[id]?.at > Date.now() - 300000) return asked[id].done;
+    const list = C.vaults.filter((v) => v.chain === id), mine = asked[id] = { at: Date.now() }, late = new Promise((_, no) => { setTimeout(() => no(new Error("late")), 8000); });
+    const read = CWVault.rooms({ ethers, runner: node(id), vaults: list }).then((all) => all.forEach((room, n) => { (stats[list[n].id] ||= {}).room = room; }));
+    return mine.done = Promise.race([read, late]).catch(() => { mine.at = 0; });
+  }
+  const closed = (o) => stats[o.id]?.room === 0n;
+  // Which assets stand behind a vault's loans right now: [name, share], largest first. Empty when Morpho lists no loans; it fails when Morpho does not answer.
   async function backing(o) {
-    const q = `query($a:String!,$c:Int!){vaultV2ByAddress(address:$a,chainId:$c){caps(first:100){items{allocation data{... on CollateralCapData{collateralToken{symbol name}}}}}}}`;
-    const r = await json("https://api.morpho.org/graphql", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query: q, variables: { a: o.address, c: Number(o.chain) } }) });
-    const all = r.data.vaultV2ByAddress.caps.items.filter((c) => c.data?.collateralToken).map((c) => [c.data.collateralToken.name.replace(" • Robinhood Token", ` (${L("tokenized stock", "代币化股票")})`), Number(c.allocation)]).filter(([, n]) => n > 0), sum = all.reduce((n, [, x]) => n + x, 0);
-    return sum ? all.map(([n, x]) => [n, x / sum]).sort((a, b) => b[1] - a[1]) : null;
+    const found = collateral({ ethers, answer: await json(`https://api.morpho.org/v0/vaults-v2/${o.chain}:${o.address}/allocations`) }), names = await CWVault.many({ ethers, runner: node(o.chain), calls: found.map(([a]) => [a, "function name() view returns (string)"]) });
+    const all = found.map(([a, x], n) => [(names[n] || CW.real.short(a)).replace(" • Robinhood Token", ` (${L("tokenized stock", "代币化股票")})`), x]), sum = all.reduce((n, [, x]) => n + x, 0);
+    return all.map(([n, x]) => [n, x / sum]).sort((a, b) => b[1] - a[1]);
   }
 
   /* ---------- screen ---------- */
@@ -81,7 +98,7 @@
     const back = BACK(), esc = CW.real.esc; let n = 0;
     for (const k of ["vault", "stake"]) {
       const H = heads[k](), all = LIST.filter((o) => !!o.swap === (k === "stake")), list = order(all.filter((o) => matches(o, F)), F.by, stats), open = type === "all" || type === k;
-      $("#r-" + k).innerHTML = list.map((o) => { const c = cells(o); return `<tr><th scope="row"><a href="#earn/${o.id}">${esc(o.name)}</a><span class="where">${o.asset} · ${C.chains[o.chain].name}</span><span>${back[o.id]}</span><span class="kinds">${o.kinds.map((x) => `<i>${kind(x)}</i>`).join("")}${o.small ? `<i class="warn">${L("Small vault", "规模较小")}</i>` : ""}${held?.[o.id] ? `<i class="mine">${L("You have", "你持有")} ${esc(held[o.id])}</i>` : ""}</span></th>${H.map(([id, t]) => `<td data-h="${t}" class="${id}">${c[id]}</td>`).join("")}<td class="go"><a class="btn ghost" href="#earn/${o.id}" aria-label="${o.swap ? L("Stake with", "质押：") : L("Open", "打开")} ${esc(o.name)}">${o.swap ? L("Stake", "质押") : L("Open", "打开")}</a></td></tr>`; }).join("");
+      $("#r-" + k).innerHTML = list.map((o) => { const c = cells(o); return `<tr><th scope="row"><a href="#earn/${o.id}">${esc(o.name)}</a><span class="where">${o.asset} · ${C.chains[o.chain].name}</span><span>${back[o.id]}</span><span class="kinds">${o.kinds.map((x) => `<i>${kind(x)}</i>`).join("")}${o.small ? `<i class="warn">${L("Small vault", "规模较小")}</i>` : ""}${closed(o) ? `<i class="warn">${L("No deposits right now", "暂不接受存款")}</i>` : ""}${held?.[o.id] ? `<i class="mine">${L("You have", "你持有")} ${esc(held[o.id])}</i>` : ""}</span></th>${H.map(([id, t]) => `<td data-h="${t}" class="${id}">${c[id]}</td>`).join("")}<td class="go"><a class="btn ghost" href="#earn/${o.id}" aria-label="${o.swap ? L("Stake with", "质押：") : L("Open", "打开")} ${esc(o.name)}">${o.swap ? L("Stake", "质押") : L("Open", "打开")}</a></td></tr>`; }).join("");
       $(`#r-${k}-box`).hidden = !open || !list.length; if (open) n += list.length;
     }
     document.querySelectorAll("[data-type]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.type === type));
@@ -104,10 +121,11 @@
       <div class="trio"><section class="panel"><h2>${L("APY and APR", "APY 与 APR")}</h2><p>${L("APR is the plain yearly rate. APY also counts the interest you earn on earlier interest, so it is a little higher. An APR of 5% is an APY of about 5.13%.", "APR 是简单年利率。APY 还计入利息产生的利息，因此略高。5% 的 APR 约等于 5.13% 的 APY。")}</p><p>${L("Compare APY with APY, or APR with APR. Both are from the recent past, after the vault's or staking service's own fees.", "请用 APY 比较 APY，用 APR 比较 APR。两者均为近期历史数据，已扣除金库或质押服务自身的费用。")}</p></section>
       <section class="panel"><h2>${L("How to choose", "如何选择")}</h2><ul class="risk"><li>${L("Start with a token you already want to hold. ETH, Bitcoin and euro move against the dollar.", "先选你本来就想持有的代币。ETH、比特币和欧元相对美元会涨跌。")}</li><li>${L("Look at what backs the loans. Bitcoin and ETH are easier to sell in a crisis than smaller coins or private credit.", "查看贷款由什么支撑。危机时，比特币和 ETH 比小币种或私募信贷更容易卖出。")}</li><li>${L("Look at what is free to withdraw. When it is low, you may have to wait.", "查看当前可取比例。比例较低时，你可能需要等待。")}</li></ul></section>
       <section class="panel"><h2>${L("RWA and stocks", "RWA 与股票")}</h2><p>${L("RWA means real-world assets, such as private loans, funds and stocks, turned into tokens. In these vaults you lend dollars, and borrowers leave such tokens as security. You never own the stock.", "RWA 指代币化的现实世界资产，例如私募贷款、基金和股票。在这些金库中，你出借的是美元，借款人以这类代币作抵押，你并不持有股票。")}</p><p>${L("Tokenized stocks themselves are not offered here. They pay no interest, and their issuers bar people in the US and some other countries.", "本站不提供代币化股票本身。它们不产生利息，而且发行方禁止美国及其他一些国家的居民购买。")}</p></section></div>
-      <p class="small">${L("Every vault here is listed by Morpho, open to everyone and run by the firm named on its page. Cropwell is not connected with these firms and takes no fee on these vaults. Staking and unstaking are swaps, with the usual swap fee. Figures come from Morpho, Lido, Coinbase and Rocket Pool, which see your internet address when this page asks for them.", "此处的每个金库均由 Morpho 收录，向所有人开放，并由其页面所示的机构管理。Cropwell 与这些机构没有关联，也不对这些金库收费。质押和赎回属于兑换，收取通常的兑换费。数据来自 Morpho、Lido、Coinbase 和 Rocket Pool，本页请求数据时它们会看到你的网络地址。")}</p>`;
+      <p class="small">${L("Every vault here is listed by Morpho, open to everyone and run by the firm named on its page. Cropwell is not connected with these firms and takes no fee on these vaults. Staking and unstaking are swaps, with the usual swap fee. Figures come from Morpho, Lido, Coinbase, Rocket Pool and the public nodes of Base and Robinhood Chain, which see your internet address when this page asks for them.", "此处的每个金库均由 Morpho 收录，向所有人开放，并由其页面所示的机构管理。Cropwell 与这些机构没有关联，也不对这些金库收费。质押和赎回属于兑换，收取通常的兑换费。数据来自 Morpho、Lido、Coinbase、Rocket Pool 以及 Base 和 Robinhood Chain 的公共节点，本页请求数据时它们会看到你的网络地址。")}</p>`;
     $("#m-wallet").onclick = CW.real.choose; document.querySelectorAll("[data-type]").forEach((b) => { b.onclick = () => { type = b.dataset.type; rows(root.CWRates.held); }; }); for (const id of Object.keys(F)) $("#r-" + id).onchange = (e) => { F[id] = e.target.value; rows(root.CWRates.held); };
     $("#r-clear").onclick = () => { Object.assign(F, { token: "all", net: "all", kind: "all" }); type = "all"; draw(box, held); }; rows(held);
+    for (const id of Object.keys(C.chains)) limits(id).then(() => rows(root.CWRates.held));
     Promise.all(LIST.map((o) => load(o).then(() => rows(root.CWRates.held)))).catch(() => {});
   }
-  root.CWRates = { ...api, LIST, stats, load, backing, kind, BACK, draw, rows, pct, big, months, COST };
+  root.CWRates = { ...api, LIST, stats, load, limits, closed, backing, kind, BACK, draw, rows, pct, big, months, COST };
 })(globalThis);

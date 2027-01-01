@@ -26,7 +26,7 @@
   /* ---------- data ---------- */
   async function stats() {
     const v = vault(), done = () => { if (E.id === v.id) facts(); };
-    CWRates.load(v).then(done); if (v.swap || E.backing[v.id]) return;
+    CWRates.load(v).then(done); if (!v.swap) CWRates.limits(v.chain).then(() => { if (E.id === v.id) paint(); }); if (v.swap || E.backing[v.id]) return;
     E.backing[v.id] = await CWRates.backing(v).catch(() => null); done();
   }
   async function position() {
@@ -56,6 +56,8 @@
     try {
       await R.attach(); await position();
       if (a > limit()) throw new Error(L("That is more than you have.", "超过你的可用金额。"));
+      // Asked again before an approval, so nobody pays for one when the vault would refuse the deposit.
+      if (E.mode === "deposit") { await CWRates.limits(vault().chain, true); if (full(a)) throw new Error(fullText()); }
       const plan = await (E.mode === "deposit" ? CWVault.planDeposit : CWVault.planWithdraw)({ ...at(), amount: a });
       if (!plan.approve && !plan.wrap) await dry(plan);
       plan.of = E.id; S.busy = false; paint(); sheet(plan);
@@ -99,13 +101,17 @@
   }
 
   /* ---------- screen ---------- */
+  // A deposit above what the vault can take now is refused by the vault itself. See rooms() in mainnet-vault.js.
+  const full = (a) => { const room = CWRates.stats[vault().id]?.room; return room != null && a > room; };
+  const fullText = () => CWRates.closed(vault()) ? L(`This vault is not taking deposits right now, because its loans have reached a limit set by ${vault().by}. This limit does not apply to withdrawals. It can open again at any time.`, `该金库的贷款已达到 ${vault().by} 设定的上限，目前不接受存款。此上限不影响取款。金库随时可能重新开放。`)
+    : L(`The vault takes at most ${show(CWRates.stats[vault().id].room, 4)} more right now.`, `该金库目前最多还能接受 ${show(CWRates.stats[vault().id].room, 4)}。`);
   function facts() {
     if (!$("#e-facts")) return;
     const v = vault(), x = CWRates.stats[v.id] || {}, none = x.done ? L("not available", "暂无") : "…", p = E.pos, rate = (n) => n == null ? none : CWRates.pct(n), b = E.backing[v.id];
     const recent = v.swap ? [L("APR, recent", "APR，近期"), L("APY, recent", "APY，近期")] : [L("APR, past 7 days", "APR，过去 7 天"), L("APY, past 7 days", "APY，过去 7 天")], back = CWRates.monthsBack(CWRates.COST, x.week);
     $("#e-facts").innerHTML = `<dt>${recent[0]}</dt><dd class="rate">${rate(x.week == null ? null : CWRates.aprOf(x.week))}</dd><dt>${recent[1]}</dt><dd>${rate(x.week)}</dd>${v.swap ? `<dt>${L("Fees to stake and unstake", "质押加赎回的费用")}</dt><dd>${L("about ", "约 ")}${CWRates.pct(CWRates.COST)}</dd><dt>${L("Rewards needed to cover them", "抵消费用所需时间")}</dt><dd>${back == null ? none : CWRates.months(back)}</dd>` : `<dt>${L("APY, past 30 days", "APY，过去 30 天")}</dt><dd>${rate(x.month)}</dd><dt>${L("In the vault, from all users", "金库总额（全部用户）")}</dt><dd>${x.total != null ? CWRates.big(x.total, v) : none}</dd><dt>${L("Free to withdraw now, for all users", "当前可取总额（全部用户）")}</dt><dd>${x.free != null && x.total ? `${CWRates.big(x.free, v)} (${pct(100 * Number(x.free) / Number(x.total))})` : none}</dd>`}`;
     if (v.swap) return;
-    $("#e-back").innerHTML = b ? b.slice(0, 6).map(([n, y]) => `<dt>${esc(n)}</dt><dd>${pct(100 * y)}</dd>`).join("") + (b.length > 6 ? `<dt>${L(`${b.length - 6} more`, `其他 ${b.length - 6} 种`)}</dt><dd>${pct(100 * b.slice(6).reduce((n, [, y]) => n + y, 0))}</dd>` : "") : `<dt>${b === null ? L("Morpho did not answer. See the vault's page there.", "Morpho 未响应，请查看其网站上的金库页面。") : "…"}</dt><dd></dd>`;
+    $("#e-back").innerHTML = b && !b.length ? `<dt>${L("Morpho lists no loans from this vault right now.", "Morpho 目前未列出该金库的贷款。")}</dt><dd></dd>` : b ? b.slice(0, 6).map(([n, y]) => `<dt>${esc(n)}</dt><dd>${pct(100 * y)}</dd>`).join("") + (b.length > 6 ? `<dt>${L(`${b.length - 6} more`, `其他 ${b.length - 6} 种`)}</dt><dd>${pct(100 * b.slice(6).reduce((n, [, y]) => n + y, 0))}</dd>` : "") : `<dt>${b === null ? L("Morpho did not answer. See the vault's page there.", "Morpho 未响应，请查看其网站上的金库页面。") : "…"}</dt><dd></dd>`;
     const w = $("#e-unwrap"); if (w) { w.hidden = !p?.wallet; w.disabled = S.busy; }
     $("#e-pos").textContent = p ? show(p.worth) : "–";
   }
@@ -113,8 +119,8 @@
     if (!$("#e-go")) return;
     const a = amount(), max = limit(), over = a && max != null && a > max, put = E.mode === "deposit";
     $("#e-bal").textContent = max == null ? "–" : show(max);
-    $("#e-hint").textContent = S.note || (E.text && !a ? L("Enter a number above zero.", "请输入大于零的数字。") : over ? L("That is more than you have.", "超过你的可用金额。") : "");
-    const go = $("#e-go"); go.textContent = !S.me ? L("Connect wallet", "连接钱包") : S.busy ? L("Working…", "处理中…") : put ? L("Review deposit", "核对存款") : L("Review withdrawal", "核对取款"); go.disabled = S.busy || (!!S.me && (!a || over || !E.pos));
+    $("#e-hint").textContent = S.note || (E.text && !a ? L("Enter a number above zero.", "请输入大于零的数字。") : over ? L("That is more than you have.", "超过你的可用金额。") : put && (CWRates.closed(vault()) || (a && full(a))) ? fullText() : "");
+    const go = $("#e-go"); go.textContent = !S.me ? L("Connect wallet", "连接钱包") : S.busy ? L("Working…", "处理中…") : put ? L("Review deposit", "核对存款") : L("Review withdrawal", "核对取款"); go.disabled = S.busy || (!!S.me && (!a || over || !E.pos || (put && full(a))));
     root.querySelectorAll("select,input,.seg button,#m-wallet,#e-max").forEach((x) => { x.disabled = S.busy; });
   }
   // Risks that belong to one option.

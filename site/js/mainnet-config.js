@@ -84,12 +84,35 @@
     // "send" is the one switch for real launches: unless it is true, the page sends nothing, whichever wallet is connected.
     // Turning it on needs the owner's yes and "report", an address people can write to.
     launch: {
-      send: false, open: ["8453", "4663"], report: "", blockedCountries: ["GB", "CN", "CU", "IR", "KP"],
+      send: false, open: ["8453", "4663", "56", "57073", "143", "196", "5042"], report: "", blockedCountries: ["GB", "CN", "CU", "IR", "KP"],
       // Parts of each trade in Clanker's units, where 100% is 100000000. fee.recipient above gets 1%. The creator picks their own part, 0.5% to 3.5%.
       // Clanker adds 0.5%, so traders pay 2% to 5% on each buy and sell.
       projectRate: 1000000, creatorRate: { min: 500000, max: 3500000, step: 500000 },
+      // Parts of each trade the creator can have taken out of circulation for good, through Clanker's own burn setting. The whole tax stays at 5% or less.
+      burnRates: [0, 500000, 1000000, 2000000],
       // Reported tokens whose page is hidden here, as "8453:0x...". They stay on the network.
       hidden: [],
+      // Networks where a launch can be sent once "send" is on. The others in "open" show the form only, until their test on a copy of the network has passed.
+      sendOn: ["8453", "4663", "56", "57073", "143", "196", "5042"],
+      // Solana, through Raydium LaunchLab. Not offered on the page yet. Rates in millionths of each trade: 1% to the project, 1% to the creator, and Raydium's own part.
+      // Amounts in the token's 6 decimals and in SOL's 9: Raydium's usual curve, which sells 79.31% of the supply until 85 SOL is raised and then moves to a normal pool. That pool ("pool") takes 1% of each trade, of which Raydium keeps 16% and the project gets the rest.
+      sol: { supply: 1000000000000000n, forSale: 793100000000000n, goal: 85000000000n, projectRate: 10000n, creatorRate: 10000n, protocolRate: 2500n, platform: { name: "Cropwell", web: "https://cropwell-defi.netlify.app", pool: "G95xxie3XbkCqtE39GgQ9Ggc7xBC8Uceve7HFDEFApkc" } },
+      // What a token can be traded against. Clanker must have registered the asset, and the page checks that and its decimals each time.
+      // The addresses are the same ones used on the swap and bridge pages. "native" is the network's own coin.
+      pairs: { 8453: ["native", "USDC", "cbBTC"], 4663: ["native", "USDG"], 56: ["native", "USDC"], 57073: ["native", "USDC"], 143: ["native", "USDC"], 196: ["native", "USDC"], 5042: ["native"] },
+      // Clanker v5's contracts on the networks that only this page uses (docs.clanker.world, read on 31 December 2026). "adapter" makes the creator's first buy; Ink has none listed.
+      nets: {
+        56: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0xA8F0c64D5E5CF05379c13263EbdD03e8A835EACC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287", adapter: "0xB23DCEC5F77abC6185c6a1535F1662A37e578689" },
+        57073: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x9A935223eabd30b00fA680a5F3F8e7485e26aacC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287" },
+        // These three are not on the bridge page, so their settings are here. Sources: docs.monad.xyz, docs.arc.io, web3.okx.com/xlayer, read on 31 December 2026.
+        143: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x58E0cE0ba45002DFF608e2f04C0B88075eD4aAcC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287", adapter: "0xB23DCEC5F77abC6185c6a1535F1662A37e578689",
+          net: { name: "Monad", rpc: "https://rpc.monad.xyz", scan: "https://monadscan.com", tokens: { MON: { address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", dec: 18, name: "Monad" }, USDC: { address: "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", dec: 6, name: "USD Coin" } } } },
+        196: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x9A935223eabd30b00fA680a5F3F8e7485e26aacC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287", adapter: "0xB23DCEC5F77abC6185c6a1535F1662A37e578689",
+          net: { name: "X Layer", rpc: "https://rpc.xlayer.tech", scan: "https://www.oklink.com/xlayer", tokens: { OKB: { address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", dec: 18, name: "OKB" }, USDC: { address: "0xB6CEceAB302E2E4948951eE7843FC24E92933061", dec: 6, name: "USD Coin" } } } },
+        // Arc's own coin is USDC: 18 decimals as the coin, 6 as the token at 0x3600..., one shared balance. Its router accepts a deadline of at most 300 seconds.
+        5042: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x565189a6780D1a50FC1792F64db8e4881119AaCC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287", adapter: "0xB23DCEC5F77abC6185c6a1535F1662A37e578689", coinToken: { address: "0x3600000000000000000000000000000000000000", dec: 6 }, buySeconds: 290,
+          net: { name: "Arc", rpc: "https://rpc.mainnet.arc.io", scan: "https://explorer.arc.io", tokens: { USDC: { address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", dec: 18, name: "USD Coin, Arc's own coin" } } } },
+      },
     },
     // "lp.tokens": meme and other tokens that only the Liquidity page lists, in alphabetical order. The rule, the same for all: on 27 December 2026
     // the pool held at least 50 ETH, the token was worth at least $3 million over all networks and traded at least $10,000 a day (DEX Screener), a deposit and a full
@@ -129,7 +152,7 @@
           VIRTUAL: { address: "0xc6911796042b15d7Fa4F6CDe69e245DdCd3d9c31", dec: 18, name: "Virtuals Protocol" },
         } },
         // "launch" addresses: docs.clanker.world/references/deployed-contracts and clanker-sdk 5.1.1. The page compares them with the factory's own answers.
-        launch: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x565189a6780D1a50FC1792F64db8e4881119AaCC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287" },
+        launch: { factory: "0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16", hook: "0x565189a6780D1a50FC1792F64db8e4881119AaCC", escrow: "0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7", tokenDeployer: "0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287", adapter: "0xB23DCEC5F77abC6185c6a1535F1662A37e578689" },
       },
       8453: {
         name: "Base", rpc: "https://mainnet.base.org", scan: "https://basescan.org",
@@ -197,7 +220,7 @@
           UNI: { address: "0xc3De830EA07524a0761646a6a4e4be0e114a3C83", dec: 18, name: "Uniswap" },
           VVV: { address: "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf", dec: 18, name: "Venice Token" },
         } },
-        launch: { factory: "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0", hook: "0x5E320eA6278107968C119942E57d876c5F922AcC", escrow: "0x5dd237d1f716C65426CCd2FAe82B95109825FA61", tokenDeployer: "0xc25FfE6374EdcCb5bFCcA3b9684046a426AbCE6A" },
+        launch: { factory: "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0", hook: "0x5E320eA6278107968C119942E57d876c5F922AcC", escrow: "0x5dd237d1f716C65426CCd2FAe82B95109825FA61", tokenDeployer: "0xc25FfE6374EdcCb5bFCcA3b9684046a426AbCE6A", adapter: "0xb1C24BF5dD08f8EEB948f6911ab253B482Ede544" },
       },
     },
     // ETH and WETH are the same asset; turning one into the other is not a swap.
@@ -206,6 +229,12 @@
   // Every vault with its network. The rest of the code sees one chosen vault as chain.vault.
   config.vaults = Object.entries(config.chains).flatMap(([chain, c]) => [c.vault, ...c.more || []].map((v) => ({ factory: c.vault.factory, ...v, chain })));
   config.stakes = Object.entries(config.chains).flatMap(([chain, c]) => (c.stake || []).map((s) => ({ ...s, chain, kinds: ["staking"], swap: true })));
+  // One network of the launch page, or null: its contracts, its own coin and the assets a token can be paired with.
+  config.launchNet = (id) => {
+    const launch = Object.hasOwn(config.chains, id) ? config.chains[id].launch : Object.hasOwn(config.launch.nets, id) ? config.launch.nets[id] : null, net = launch && (launch.net || config.bridge.nets[id]); if (!net) return null;
+    const coin = Object.keys(net.tokens)[0], all = { ...config.chains[id]?.tokens, ...net.tokens };
+    return { ...net, id: String(id), coin, own: { sym: coin, dec: 18 }, launch, pairs: config.launch.pairs[id].map((k) => k === "native" ? { sym: coin, address: "0x0000000000000000000000000000000000000000", dec: 18, ...launch.coinToken, native: true } : { sym: k, address: all[k].address, dec: all[k].dec }) };
+  };
   config.withVault = (v) => ({ ...config.chains[v.chain], vault: v });
   if (typeof module === "object") module.exports = config; else root.CWMainnet = config;
 })(globalThis);

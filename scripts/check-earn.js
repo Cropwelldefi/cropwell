@@ -4,6 +4,17 @@ const problems = [], check = async (name, f) => { try { console.log(`ok   ${name
 const GATES = ["receiveSharesGate", "sendSharesGate", "receiveAssetsGate", "sendAssetsGate"], need = (ok, why) => { if (!ok) throw new Error(why); };
 
 (async () => {
+  // Does the page's reading of each vault's limits agree with a simulated deposit of one unit? Morpho's own contract, which holds the most of each token, plays the depositor.
+  const HOLDER = { 8453: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb", 4663: "0x9D53d5E3bd5E8d4Cbfa6DB1ca238AEA02E651010" }, call = new ethers.Interface(["function approve(address,uint256)", "function deposit(uint256,address)"]);
+  for (const id of Object.keys(config.chains)) await check(`room for deposits on ${config.chains[id].name}`, async () => {
+    const chain = config.chains[id], list = config.vaults.filter((v) => v.chain === id), runner = new ethers.JsonRpcProvider(chain.rpc, Number(id), { staticNetwork: true, batchMaxCount: 1 }), rooms = await V.rooms({ ethers, runner, vaults: list }), wrong = [];
+    for (const [n, v] of list.entries()) {
+      const t = chain.tokens[v.asset], one = 10n ** BigInt(t.dec) / (t.dec === 6 ? 1n : 10000n), from = HOLDER[id], calls = [[t.address, "approve", [v.address, one]], [v.address, "deposit", [one, from]]].map(([to, f, a]) => ({ from, to, data: call.encodeFunctionData(f, a) }));
+      const [block] = await runner.send("eth_simulateV1", [{ blockStateCalls: [{ stateOverrides: { [from]: { balance: "0xde0b6b3a7640000" } }, calls }] }, "latest"]), takes = block.calls[1].status === "0x1";
+      if (takes !== (rooms[n] == null || rooms[n] >= one)) wrong.push(`${v.name}: the page says ${rooms[n]}, a deposit ${takes ? "works" : "fails"}`);
+    }
+    need(!wrong.length, wrong.join("; ")); return list.map((v, n) => `${v.name} ${rooms[n] == null ? "no limit" : rooms[n] ? ethers.formatUnits(rooms[n], chain.tokens[v.asset].dec) + " " + v.asset : "TAKES NO DEPOSITS NOW, and the page says so"}`).join("; ");
+  });
   for (const v of config.vaults) {
     const id = v.chain, chain = config.withVault(v), dec = chain.tokens[v.asset].dec, runner = new ethers.JsonRpcProvider(chain.rpc, Number(id), { staticNetwork: true, batchMaxCount: 1 });
     await check(`${v.name} on ${chain.name}`, async () => {
@@ -23,8 +34,13 @@ const GATES = ["receiveSharesGate", "sendSharesGate", "receiveAssetsGate", "send
   }
   // The assets behind the loans come from Morpho's other service, and the staking rates from each staking firm. The page asks both from the visitor's browser.
   await check("what backs the loans", async () => {
-    const v = config.vaults[0], r = await fetch("https://api.morpho.org/graphql", { method: "POST", headers: { "content-type": "application/json", origin: "https://example.com" }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ query: `{vaultV2ByAddress(address:"${v.address}",chainId:${v.chain}){listed caps(first:100){items{allocation data{... on CollateralCapData{collateralToken{symbol name}}}}}}}` }) });
-    need(r.headers.get("access-control-allow-origin"), "closed to other sites"); const x = (await r.json()).data.vaultV2ByAddress, all = x.caps.items.filter((c) => c.data?.collateralToken && Number(c.allocation)); need(x.listed && all.length, "no answer"); return all.map((c) => c.data.collateralToken.symbol).join(", ");
+    const out = [];
+    for (const v of config.vaults) {
+      const r = await fetch(`https://api.morpho.org/v0/vaults-v2/${v.chain}:${v.address}/allocations`, { headers: { origin: "https://example.com" }, signal: AbortSignal.timeout(20000) }); need(r.ok, `${v.name}: HTTP ${r.status}`); need(r.headers.get("access-control-allow-origin") === "*", "closed to other sites");
+      const found = Rates.collateral({ ethers, answer: await r.json() }), names = await V.many({ ethers, runner: new ethers.JsonRpcProvider(config.chains[v.chain].rpc, Number(v.chain), { staticNetwork: true }), calls: found.map(([a]) => [a, "function name() view returns (string)"]) });
+      need(names.every(Boolean), `${v.name}: a token without a name`); out.push(`${v.name}: ${names.join(", ") || "no loans listed"}`);
+    }
+    need(!out[0].endsWith("no loans listed"), "the answer has changed shape"); return out.join("; ");
   });
   for (const s of config.stakes) await check(`${s.by}'s rate`, async () => { const r = await fetch(Rates.STAKING[s.id].url, { headers: { origin: "https://example.com" }, signal: AbortSignal.timeout(20000) }), y = Rates.STAKING[s.id].read(await r.json()); need(r.headers.get("access-control-allow-origin") === "*" && y > 0.005 && y < 0.2, "the answer has changed shape"); return `${(100 * Rates.aprOf(y)).toFixed(2)}% APR, ${(100 * y).toFixed(2)}% APY`; });
   if (problems.length) { console.log("\nProblems: " + problems.join("; ")); process.exit(1); }

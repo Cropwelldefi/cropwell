@@ -53,6 +53,32 @@
     if (kind === "deposit" ? !near(out, shares) : kind === "redeem" ? !near(out, amount) : !near(shares, out)) refuse("the price moved");
     return { to: chain.vault.address, data: vault.interface.encodeFunctionData(name, args), value: 0n, gasLimit: await vault[name].estimateGas(...args) * 13n / 10n };
   }
-  const api = { VAULT, TOKEN, FACTORY, read, planDeposit, planWithdraw, approve, wrap, unwrap, prepare };
+
+  // Many reads in one request, through Multicall3: the same address on both networks. A read that fails gives null.
+  const MULTICALL = "0xcA11bde05977b3631167028862bE2a173976CA11", MULTI = ["function aggregate3((address target, bool allowFailure, bytes callData)[]) view returns ((bool success, bytes returnData)[])"];
+  async function many({ ethers, runner, calls }) {
+    if (!calls.length) return [];
+    const parts = calls.map(([to, abi, args = []]) => { const i = new ethers.Interface([abi]), f = i.fragments[0]; return { to, i, f, data: i.encodeFunctionData(f, args) }; });
+    const out = await new ethers.Contract(MULTICALL, MULTI, runner).aggregate3(parts.map((x) => [x.to, true, x.data]));
+    return parts.map((x, n) => { try { return out[n].success ? x.i.decodeFunctionResult(x.f, out[n].returnData)[0] : null; } catch { return null; } });
+  }
+  // How much more each vault can take now. A deposit goes straight into the one market its manager chose, and the vault refuses it above the limits set for
+  // that market, its collateral and the adapter: a fixed amount, and a share of the whole vault. null: no such limit, or it could not be read.
+  const LIMITS = ["function totalAssets() view returns (uint256)", "function liquidityAdapter() view returns (address)", "function liquidityData() view returns (bytes)"], CAPS = ["allocation", "absoluteCap", "relativeCap"].map((n) => `function ${n}(bytes32) view returns (uint256)`), ONE = 10n ** 18n;
+  const MARKET = "tuple(address,address,address,address,uint256)";
+  async function rooms({ ethers, runner, vaults }) {
+    const abi = ethers.AbiCoder.defaultAbiCoder(), id = (types, values) => ethers.keccak256(abi.encode(types, values)), first = await many({ ethers, runner, calls: vaults.flatMap((v) => LIMITS.map((f) => [v.address, f])) });
+    const ids = vaults.map((_, n) => {
+      const [total, adapter, data] = first.slice(3 * n); if (total == null || !adapter || adapter === ethers.ZeroAddress || data == null) return [];
+      const own = id(["string", "address"], ["this", adapter]); if (ethers.dataLength(data) !== 160) return [own];
+      const market = [...abi.decode([MARKET], data)[0]]; return [own, id(["string", "address"], ["collateralToken", market[1]]), id(["string", "address", MARKET], ["this/marketParams", adapter, market])];
+    });
+    const caps = await many({ ethers, runner, calls: ids.flatMap((l, n) => l.flatMap((x) => CAPS.map((f) => [vaults[n].address, f, [x]]))) }); let at = 0;
+    return ids.map((l, n) => l.reduce((room, _) => {
+      const [used, most, share] = caps.slice(at, at += 3); if (used == null || most == null || share == null) return room;
+      const part = first[3 * n] * share / ONE, top = share < ONE && part < most ? part : most, left = more(top, used); return room == null || left < room ? left : room;
+    }, null));
+  }
+  const api = { VAULT, TOKEN, FACTORY, many, rooms, read, planDeposit, planWithdraw, approve, wrap, unwrap, prepare };
   if (typeof module === "object") module.exports = api; else root.CWVault = api;
 })(globalThis);

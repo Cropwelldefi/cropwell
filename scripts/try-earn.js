@@ -48,6 +48,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), need = (ok, why) =>
         const [wallet, shares] = [await token.balanceOf(me), await vault.balanceOf(me)], worth = shares ? await vault.previewRedeem(shares) : 0n;
         console.log(`ok   ${v.name}, ${mode} ${text || "everything"}: wallet ${ethers.formatUnits(wallet, dec)}, vault ${ethers.formatUnits(worth, dec)} ${v.asset}`); return { wallet, shares, worth };
       };
+      // A vault that has reached its manager's limit refuses every deposit. The page must say so and keep the button off.
+      const [room] = await V.rooms({ ethers, runner: p, vaults: [v] });
+      if (room != null && room < u(put)) {
+        await page.fill("#e-amt", put); await page.locator("#e-hint").filter({ hasText: /not taking deposits|takes at most/ }).waitFor({ timeout: 30000 }); need(await page.locator("#e-go").isDisabled() && sent.length === from, "the deposit button is still on");
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${v.id}-full.png` });
+        await page.locator("[data-em=withdraw]").click(); need(!await page.locator("#e-hint").innerText(), "the notice also covers withdrawals"); console.log(`ok   ${v.name}: full, so the page keeps deposits off. Deposit and withdrawal not tried`); continue;
+      }
       console.log("     backed by: " + (await page.locator("#e-back").innerText()).replace(/\s+/g, " "));
       let s = await act("deposit", put, eth ? 3 : 2); need(near(s.worth, u(put)) && s.wallet === (eth ? 0n : start - u(put)), "wrong amounts after the deposit");
       need(await token.allowance(me, v.address) === 0n, "an allowance was left behind");

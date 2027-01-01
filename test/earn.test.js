@@ -81,3 +81,23 @@ test("Earn takes no Cropwell fee and uses no practice contract", () => {
   assert.doesNotMatch(code, /recipient|ARTIFACTS|deployments|MaxUint256/);
   assert.match(fs.readFileSync(path.join(__dirname, "../site/earn/index.html"), "utf8"), /content="0; url=\/#earn"/);
 });
+
+// Figures read on Base on 31 December 2026, when Clearstar Base RWA refused every deposit.
+test("a vault above its manager's limit is seen as full, others keep their room", async () => {
+  const abi = ethers.AbiCoder.defaultAbiCoder(), MAX = 2n ** 128n - 1n, WAD = 10n ** 18n, adapter = "0xDd82ac78B8db81F4DBCf79226f3409cC997298c1", token = "0x74854B7089281d6e45D33E204854D5bb450687CA", M = "tuple(address,address,address,address,uint256)";
+  const market = [config.chains[8453].tokens.USDC.address, token, evil, evil, 915n * 10n ** 15n], key = (t, v) => ethers.keccak256(abi.encode(t, v)), ids = [key(["string", "address"], ["this", adapter]), key(["string", "address"], ["collateralToken", token]), key(["string", "address", M], ["this/marketParams", adapter, market])];
+  const outer = new ethers.Interface(["function aggregate3((address target, bool allowFailure, bytes callData)[]) view returns ((bool success, bytes returnData)[])"]), inner = new ethers.Interface(["totalAssets() view returns (uint256)", "liquidityAdapter() view returns (address)", "liquidityData() view returns (bytes)", "allocation(bytes32) view returns (uint256)", "absoluteCap(bytes32) view returns (uint256)", "relativeCap(bytes32) view returns (uint256)"].map((f) => "function " + f));
+  const room = async (vault) => (await V.rooms({ ethers, vaults: [{ address: me }], runner: { resolveName: async (n) => n, call: async (t) => outer.encodeFunctionResult("aggregate3", [outer.parseTransaction({ data: t.data }).args[0].map(([, , data]) => { const f = inner.parseTransaction({ data }), x = vault[f.name]; return x === undefined ? [false, "0x"] : [true, inner.encodeFunctionResult(f.name, [Array.isArray(x) ? x[ids.indexOf(f.args[0])] : x])]; })]) } }))[0];
+  const rwa = { totalAssets: 1466817722582n, liquidityAdapter: adapter, liquidityData: abi.encode([M], [market]), allocation: [1466446982444n, 473682608215n, 473682608215n], absoluteCap: [MAX, 10n ** 13n, 10n ** 13n], relativeCap: [WAD, WAD / 4n, WAD / 4n] };
+  assert.equal(await room(rwa), 0n);
+  assert.equal(await room({ ...rwa, allocation: [0n, 300000000000n, 200000000000n] }), 1466817722582n / 4n - 300000000000n);
+  assert.equal(await room({ ...rwa, relativeCap: [WAD, WAD, WAD] }), 10n ** 13n - 473682608215n);
+  assert.equal(await room({ ...rwa, liquidityAdapter: ethers.ZeroAddress }), null); assert.equal(await room({ ...rwa, liquidityData: "0x", absoluteCap: [MAX], allocation: [5n], relativeCap: [WAD] }), MAX - 5n); assert.equal(await room({ ...rwa, relativeCap: undefined }), null);
+  const cap = (a, n) => ({ cap_type: "market_v1", cap_data: abi.encode(["string", "address", M], ["this/marketParams", adapter, [market[0], a, evil, evil, 1n]]), allocated_assets: n });
+  assert.deepEqual(Rates.collateral({ ethers, answer: { data: { allocations: [{ caps: [cap(token, "7"), cap(evil, "0"), cap(token, "5"), cap(ethers.ZeroAddress, "9"), { cap_type: "adapter", allocated_assets: "7" }] }, { caps: [cap(me, "2")] }] } } }), [[token, 12], [me, 2]]);
+});
+test("reads the collateral from a real answer of Morpho's", () => {
+  // One market of Clearstar Base RWA, as Morpho sent it on 31 December 2026.
+  const cap_data = "0x00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000dd82ac78b8db81f4dbcf79226f3409cc997298c1000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000a343e5053e26371909fb8a2e9b7b391a49e7d2fd00000000000000000000000007cd434a0f3a5b37a93337544f80d966064b91df00000000000000000000000046415998764c29ab2a25cbea6254146d50d226870000000000000000000000000000000000000000000000000cb2bba6f17b80000000000000000000000000000000000000000000000000000000000000000011746869732f6d61726b6574506172616d73000000000000000000000000000000";
+  assert.deepEqual(Rates.collateral({ ethers, answer: { data: { allocations: [{ caps: [{ cap_type: "market_v1", cap_data, allocated_assets: "668294605639" }] }] } } }).map(([a, n]) => [low(a), n]), [["0xa343e5053e26371909fb8a2e9b7b391a49e7d2fd", 668294605639]]);
+});

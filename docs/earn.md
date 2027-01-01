@@ -9,7 +9,8 @@ The `#earn` page compares every option side by side: the yearly rate as APY and 
 - **Order:** the list starts with loans against Bitcoin and ETH, never with the highest rate unless the visitor asks for that.
 - **Checks before signing:** Morpho's factory must confirm the vault, it must hold the expected token, a deposit must be worth at least 99.9% of the money put in, and each call is tried on the network first. Approvals are for the exact amount, and the receiver is always the connected account. For WETH vaults, missing WETH is made from ETH at the network's own WETH contract.
 - **Rates:** Morpho's average over the past seven and thirty days, after the vault's own fees, and for staking the recent rate each firm publishes (Lido's is a seven-day average). APR is worked out from APY, `ln(1 + APY)`. They are not a forecast.
-- **What backs the loans** is read live from Morpho's public service.
+- **What backs the loans** is read live from Morpho's public service, and the names of the tokens from the network.
+- **Room for deposits:** a vault passes each deposit on to one market chosen by its manager, and refuses it when that market, its collateral or the adapter has reached its limit. The page reads those limits from the vault (`rooms()` in `mainnet-vault.js`). A full vault stays in the list, marked "No deposits right now", and its deposit button is off. Withdrawals stay open.
 - **Tests:** `test/earn.test.js` needs no network. `scripts/check-earn.js` reads every vault on mainnet. `scripts/try-earn.js` uses the real page on a local copy of each network and goes through every vault. `scripts/try-stake.js` stakes and unstakes with real quotes on a local copy of Base.
 
 [Back to the overview](../README.md)
